@@ -1,6 +1,6 @@
 # Casa Regularizada
 
-Landing de arquitectura en Temuco, implementada en HTML y CSS, sin dependencias ni compilación.
+Landing de arquitectura en Temuco, implementada en HTML, CSS y JavaScript, sin compilación.
 
 ## Vista local
 
@@ -16,20 +16,11 @@ Visitar `http://localhost:8000`. Las rutas relativas permiten abrir la página t
 
 - Contenido, navegación y metadatos: `index.html`.
 - Colores, tipografías, espaciados y adaptación a móvil: `assets/css/styles.css`.
-- Ilustraciones vectoriales originales creadas para este proyecto: `assets/images/`. No son fotografías ni proyectos construidos. No incluyen recursos de terceros.
+- Marca recortada del archivo `assets/images/logo.jpeg`. Fuentes locales DM Sans y Lora con sus licencias en `assets/fonts/`.
+- Fotografías ilustrativas de Unsplash: [casa](https://images.unsplash.com/photo-1600585154340-be6161a56a0c), [interior](https://images.unsplash.com/photo-1600607687939-ce8a6c25118c), [fachada](https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde) y [planos](https://images.unsplash.com/photo-1503387762-592deb58ef4e).
 - Alcance y decisiones: `docs/DIRECTRICES.md`.
 
-Buscar `[CORREO POR CONFIRMAR]` y `[WHATSAPP POR CONFIRMAR]` en el HTML. Al completar los datos, convertir cada valor en un enlace:
-
-```html
-<!-- Reemplazar TODOS los valores de ejemplo antes de publicar. -->
-<a href="mailto:CORREO_REAL">CORREO_REAL</a>
-<a href="https://wa.me/NUMERO_INTERNACIONAL">Escríbenos por WhatsApp</a>
-```
-
-En `wa.me`, usar el número internacional solo con dígitos, sin `+`, espacios ni guiones. Actualizar también el texto «Estamos preparando nuestros canales de atención» cuando los canales estén activos. No hay un formulario que aparente enviar consultas.
-
-Confirmar servicios, cobertura fuera de Temuco y proyectos antes del lanzamiento comercial. Sustituir los conceptos por fotos autorizadas en WebP o AVIF, conservando dimensiones y textos alternativos adecuados.
+Configurar `email` en `assets/js/site.js` para abrir la aplicación de correo con la consulta redactada. Mientras esté vacío, se descarga un TXT local. No hay reservas automáticas. Confirmar servicios y cobertura antes del lanzamiento comercial.
 
 ## Publicar en Cloudflare Pages
 
@@ -46,6 +37,4 @@ Cuando se confirme el dominio completo y se cierre el contenido, añadir URL can
 
 ## Comprobaciones
 
-Se verificaron estructura de etiquetas, un solo `h1`, IDs únicos, destinos de navegación, existencia de recursos locales, XML de las ilustraciones y contraste de los pares principales de texto (al menos 4.5:1). El HTML, CSS e imágenes suman aproximadamente 24 KB sin compresión.
-
-La navegación queda visible en móvil, hay enlace para saltar al contenido, foco de teclado visible y respeto por la preferencia de movimiento reducido. Queda pendiente la inspección visual en navegador: este entorno no tiene uno instalado. Revisar al menos 320, 375, 768 y 1440 px y navegación con Tab antes de publicar.
+Revisar en móvil y escritorio el menú, la galería, los detalles de servicios, la selección de servicio y la preparación de la consulta.

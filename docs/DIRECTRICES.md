@@ -45,11 +45,11 @@ Implementar una landing page de una sola página para presentar los servicios de
 ## Estado de implementación
 
 - Nombre confirmado: Casa Regularizada. Ubicación confirmada: Temuco, Región de La Araucanía.
-- Plantilla visual implementada con HTML semántico y CSS adaptable, sin JavaScript, frameworks ni fuentes externas.
-- Secciones: presentación, servicios, proyectos conceptuales, proceso, contacto y pie de página.
-- Identidad inicial: fondo cálido, verde oscuro, tipografía serif del sistema para títulos e ilustraciones SVG originales guardadas en `assets/images/`.
-- Correo y WhatsApp se mantienen como placeholders por instrucción del propietario. No se crean enlaces a direcciones o números ficticios. Se reemplazarán por enlaces funcionales cuando se proporcionen los datos.
-- Los servicios son una propuesta editorial que debe confirmarse. Las imágenes están identificadas como conceptos y deben sustituirse por fotografías autorizadas cuando existan proyectos reales.
+- HTML semántico, CSS adaptable y JavaScript para navegación móvil, galería, detalles y consultas.
+- Secciones: presentación, servicios, visita en terreno, anteproyectos, preguntas frecuentes, beneficios, contacto y pie de página.
+- Identidad: blanco, azul y verde del logo, tipografías locales Lora y DM Sans.
+- Correo y WhatsApp pendientes. El formulario permite descargar la consulta hasta configurar el correo.
+- Los servicios son una propuesta editorial que debe confirmarse. Las fotografías son ilustrativas.
 - Se incluyen título, descripción y metadatos sociales básicos. La extensión del dominio aún no se ha confirmado: `casaregularizada` identifica el proyecto, pero no permite deducir si el dominio será `.cl`, `.com` u otro.
 - La URL canónica, `og:url`, imagen social, `robots.txt`, `sitemap.xml` y datos estructurados quedan para el cierre de contenido y dominio.
 - Las instrucciones para completar datos y publicar en Cloudflare Pages están en `README.md`. El despliegue requiere acceso a la cuenta correspondiente.
