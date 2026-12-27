@@ -18,9 +18,13 @@ Visitar `http://localhost:8000`. Las rutas relativas permiten abrir la página t
 - Colores, tipografías, espaciados y adaptación a móvil: `assets/css/styles.css`.
 - Marca recortada del archivo `assets/images/logo.jpeg`. Fuentes locales DM Sans y Lora con sus licencias en `assets/fonts/`.
 - Fotografías ilustrativas de Unsplash: [casa](https://images.unsplash.com/photo-1600585154340-be6161a56a0c), [interior](https://images.unsplash.com/photo-1600607687939-ce8a6c25118c), [fachada](https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde) y [planos](https://images.unsplash.com/photo-1503387762-592deb58ef4e).
+- Fotos de catálogo de Unsplash: [vivienda](https://images.unsplash.com/photo-1568605114967-8130f3a36994), [interior](https://images.unsplash.com/photo-1600210492486-724fe5c67fb0), [ventanal](https://images.unsplash.com/photo-1600573472591-ee6b68d14c68), [cocina](https://images.unsplash.com/photo-1600585152220-90363fe7e115) y [escalera](https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea).
+- Precios, condiciones y plazos ilustrativos tomados de [Mi Casa en Regla](https://www.micasaenregla.cl/). Validarlos antes de publicar. En `index.html` los totales del catálogo se leen desde `strong`. Para asesorías actualizar el texto y `data-price`.
 - Alcance y decisiones: `docs/DIRECTRICES.md`.
 
-Configurar `email` en `assets/js/site.js` para abrir la aplicación de correo con la consulta redactada. Mientras esté vacío, se descarga un TXT local. No hay reservas automáticas. Confirmar servicios y cobertura antes del lanzamiento comercial.
+En `assets/js/site.js`, dejar `whatsappNumber` vacío para probar la vista previa y copiar el mensaje localmente. Para activar `wa.me`, indicar el número internacional con código de país, solo dígitos. El usuario confirma el envío en WhatsApp.
+
+El formulario funciona por separado: `email` activa la aplicación de correo y, si está vacío, se muestra una vista previa. «Guardar consulta» descarga un TXT local. No hay reservas automáticas. Confirmar servicios y cobertura antes del lanzamiento comercial.
 
 ## Publicar en Cloudflare Pages
 
