@@ -1,6 +1,6 @@
 # Plan de migración a Astro y gestión de consultas
 
-**Estado:** etapa 1 implementada y probada localmente. Pendiente verificar la URL remota de pruebas con una cuenta de Cloudflare autorizada. Ver [README](../README.md) para capturas, recuperación y comandos.
+**Estado:** etapa 1 verificada. Etapa 2 implementada en local y pruebas; producción sin migrar. Pendiente confirmar responsable, contacto, conservación y permisos de cuenta antes de recibir datos reales. Ver [datos y recuperación](DATOS.md) y [README](../README.md).
 
 **Objetivo de la primera versión:** una persona envía una consulta desde la web, recibe confirmación de que se guardó y el responsable del estudio puede leerla en un panel privado desde el teléfono o el computador.
 
@@ -26,14 +26,14 @@ El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una A
 - [x] Migrar `index.html` a `src/pages/index.astro`, con una plantilla base y componentes para navegación, galería, servicios, preguntas frecuentes, contacto y pie. Conservar textos, anclas, metadatos, CSS, fuentes, imágenes y licencias.
 - [x] Extraer el catálogo a `src/data/servicios.ts` con identificadores estables, nombre y precio referencial. Generar desde ahí las tarjetas y el selector. Eliminar la lectura de precios desde etiquetas `strong` de `assets/js/site.js`.
 - [x] Conservar la navegación móvil, galería, detalles, selección de servicio y WhatsApp. Mantener el flujo actual de contacto hasta que el nuevo esté probado. Revisar la utilidad de la descarga TXT antes de retirarla.
-- [ ] Verificar en una URL de pruebas que la portada está prerenderizada y que una ruta dinámica puede ejecutarse en Workers. Reemplazar la carga manual del ZIP por un despliegue reproducible con Wrangler.
+- [x] Verificar en una URL de pruebas que la portada está prerenderizada y que una ruta dinámica puede ejecutarse en Workers. Reemplazar la carga manual del ZIP por un despliegue reproducible con Wrangler.
 
 **Aceptación:** la portada conserva su diseño y funciones, se puede navegar con teclado y el contenido principal está en el HTML inicial. Ningún recurso privado se incluye en los archivos estáticos.
 
 ## 2. Preparar D1 y definir el tratamiento de datos
 
-- [ ] Crear bases independientes para pruebas y producción, con una base local para desarrollo. Usar datos ficticios fuera de producción. Versionar el esquema en `migrations/` y probarlo desde una base vacía.
-- [ ] Crear la tabla `consultas` con los siguientes campos:
+- [x] Crear bases independientes para pruebas y producción, con una base local para desarrollo. Usar datos ficticios fuera de producción. Versionar el esquema en `migrations/` y probarlo desde una base vacía.
+- [x] Crear la tabla `consultas` con los siguientes campos:
 
 | Campo | Regla propuesta |
 | --- | --- |
@@ -45,7 +45,7 @@ El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una A
 | `mensaje` | Opcional, hasta 2.000 caracteres, texto plano |
 | `creada_en` | Fecha y hora UTC asignadas por el servidor |
 
-- [ ] Indexar por fecha e identificador para paginar de forma estable. Usar consultas parametrizadas y restricciones de integridad en D1.
+- [x] Indexar por fecha e identificador para paginar de forma estable. Usar consultas parametrizadas y restricciones de integridad en D1.
 - [ ] Definir responsable, finalidad, plazo de conservación, procedimiento de borrado y contacto para solicitudes de privacidad. Incluir un aviso junto al formulario. Evitar pedir documentos, RUT o datos sensibles en el mensaje.
 - [ ] Excluir nombres, correos, mensajes y tokens de los registros de aplicación y analítica. Limitar el acceso a D1 y documentar una prueba de recuperación y el tratamiento de datos eliminados tras una restauración.
 

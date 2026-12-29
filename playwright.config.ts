@@ -4,6 +4,7 @@ const baseURL = 'http://127.0.0.1:8787';
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/d1.test.mjs',
   use: { baseURL, reducedMotion: 'reduce' },
   webServer: {
     command: 'wrangler dev --local --port 8787',

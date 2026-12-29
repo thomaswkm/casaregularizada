@@ -8,7 +8,7 @@ import { servicios } from '../data/servicios';
       <p id="notice">Modo de prueba: puedes revisar y copiar el correo antes de configurar el destinatario.</p>
       <button type="button" class="button wa-contact"><svg aria-hidden="true"><use href="#whatsapp"/></svg>Escribir por WhatsApp</button>
     </div>
-    <form>
+    <form method="post">
       <label>Servicio<select name="servicio">
         <option value="general">Consulta general</option>
         {servicios.map(({ id, nombre, precio }) => (
@@ -16,7 +16,8 @@ import { servicios } from '../data/servicios';
         ))}
       </select></label>
       <output class="price" aria-live="polite"></output>
-      <label>Tu consulta (opcional)<textarea name="consulta" rows="4" placeholder="Mi casa está en…"></textarea></label>
+      <label>Tu consulta (opcional)<textarea name="consulta" rows="4" maxlength="2000" aria-describedby="privacidad" placeholder="Mi casa está en…"></textarea></label>
+      <p id="privacidad">Usa este espacio para describir tu proyecto. Evita incluir RUT, documentos o datos sensibles. Este formulario prepara tu consulta en tu dispositivo. Casa Regularizada aún no la guarda en el sitio.</p>
       <div class="actions">
         <button class="button"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Enviar por correo</button>
         <button type="button" id="save">Guardar consulta</button>

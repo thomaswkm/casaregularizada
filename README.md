@@ -1,6 +1,6 @@
 # Casa Regularizada
 
-Portada de arquitectura en Temuco. Astro prerenderiza `/` y Cloudflare Workers responde a `GET /api/estado` con la hora UTC de cada petición. La etapa 1 no almacena consultas.
+Portada de arquitectura en Temuco. Astro prerenderiza `/` y Cloudflare Workers responde a `GET /api/estado` con la hora UTC de cada petición. D1 está preparado para pruebas. El formulario todavía funciona en el dispositivo del visitante.
 
 ## Desarrollo y pruebas
 
@@ -15,6 +15,14 @@ npm run dev
 - `npm run build`: genera `dist/client/index.html`, recursos públicos y el Worker en `dist/server/`.
 - `npm run preview`: tras compilar, sirve la aplicación localmente con Wrangler.
 - `npx playwright install chromium` (una vez) y `npm test`: comprueba tipos, compila y prueba con Chromium en móvil y escritorio contra Wrangler local (`127.0.0.1:8787`).
+
+## Base de datos
+
+- `npm run db:local`: aplica las migraciones pendientes a la base de desarrollo.
+- `npm run test:db`: prueba D1 local con datos ficticios en un directorio temporal. También se ejecuta con `npm test`.
+- `npm run db:pruebas`: aplica las migraciones pendientes a **D1 remoto de pruebas**. Requiere acceso autorizado. No ejecutarlo con credenciales de producción si existe una cuenta de pruebas separada.
+
+Crear nuevas migraciones numeradas en `migrations/` sin editar las ya aplicadas. Al cambiar identificadores del catálogo, actualizar la restricción de servicios con una migración que conserve los datos históricos. Producción se migra en la etapa 5. Ver [privacidad, borrado y recuperación](docs/DATOS.md).
 
 ## Edición
 

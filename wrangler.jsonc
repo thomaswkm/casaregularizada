@@ -5,8 +5,21 @@
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "casaregularizada-local-db", "database_id": "local-only" }
+  ],
   "env": {
-    "pruebas": { "name": "casaregularizada-pruebas" },
-    "produccion": { "name": "casaregularizada" }
+    "pruebas": {
+      "name": "casaregularizada-pruebas",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "casaregularizada-pruebas-db", "database_id": "bb887cac-a63c-451f-b6c1-bd2a212f8535" }
+      ]
+    },
+    "produccion": {
+      "name": "casaregularizada",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "casaregularizada-prod-db", "database_id": "37c34914-c5a1-4a09-97a6-5526c38152b5" }
+      ]
+    }
   }
 }
