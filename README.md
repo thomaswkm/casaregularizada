@@ -22,12 +22,13 @@ npm run dev
 - `npm run db:local`: aplica las migraciones pendientes a la base de desarrollo.
 - `npm run test:db`: prueba D1 local con datos ficticios en un directorio temporal. También se ejecuta con `npm test`.
 - `npm run db:pruebas`: aplica las migraciones pendientes a **D1 remoto de pruebas**. Requiere acceso autorizado. No ejecutarlo con credenciales de producción si existe una cuenta de pruebas separada.
+- `npm run db:produccion`: aplica migraciones a **D1 remoto de producción**. Revisar la base y los cambios antes de ejecutar. `0001_consultas.sql` ya está aplicada.
 
-Crear nuevas migraciones numeradas en `migrations/` sin editar las ya aplicadas. Al cambiar identificadores del catálogo, actualizar la restricción de servicios con una migración que conserve los datos históricos. Producción se migra en la etapa 5. Ver [privacidad, borrado y recuperación](docs/DATOS.md).
+Crear nuevas migraciones numeradas en `migrations/` sin editar las ya aplicadas. Al cambiar identificadores del catálogo, actualizar la restricción de servicios con una migración que conserve los datos históricos. Ver [privacidad, borrado y recuperación](docs/DATOS.md).
 
 ## Panel privado
 
-`/admin` y `/admin/consultas/[id]` se renderizan en el Worker. Antes de habilitarlos, seguir [configuración de Cloudflare Access, pruebas y baja del administrador](docs/ADMIN.md). Sin los tres secretos de Access el panel devuelve `403`. La configuración remota desactiva `workers.dev` y las vistas previas.
+`/admin` y `/admin/consultas/[id]` se renderizan en el Worker. Antes de habilitarlos, seguir [configuración de Cloudflare Access, pruebas y baja del administrador](docs/ADMIN.md). Sin los tres secretos de Access el panel devuelve `403`. La configuración local de Wrangler desactiva `workers.dev` y las vistas previas al aplicar los ajustes de despliegue. Subir una versión no aplica esos ajustes.
 
 ## Edición
 
@@ -48,7 +49,7 @@ El formulario envía JSON al mismo dominio y solo confirma después de guardar e
 
 - **Local:** en `.dev.vars` (ignorado por Git), definir `TURNSTILE_SECRET` con la [clave ficticia de éxito de Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Usar `localhost` o `127.0.0.1`. Se necesita conexión para el widget y Siteverify. `npm test` simula esos servicios y no necesita el secreto.
 - **Pruebas:** usar [pruebas.casaregularizada.cl](https://pruebas.casaregularizada.cl/#contacto). `npm run deploy:pruebas` incluye la clave pública del widget en la compilación. El host autorizado está en `env.pruebas.vars.CONSULTAS_HOST` en `wrangler.jsonc`. Al rotar el secreto, actualizarlo en Cloudflare o con `npx wrangler secret put TURNSTILE_SECRET --config wrangler.jsonc --env pruebas`. Verificar la acción `consulta` y un envío ficticio desde un navegador normal. Las URL alternativas de Workers no admiten envíos.
-- **Producción:** mantener el host vacío hasta la etapa 5. Antes de activar, completar el aviso de privacidad y reemplazar el aviso de prueba, confirmar los datos de negocio y repetir la configuración con un widget y secretos propios. Sin host autorizado o secreto el Worker rechaza las escrituras.
+- **Producción:** `npm run build:produccion` integra la clave pública del widget de producción. Mantener `env.produccion.vars.CONSULTAS_HOST` vacío hasta aprobar el lanzamiento: bloquea tanto la recepción como el panel. Antes de establecer `casaregularizada.cl`, completar el aviso de privacidad, reemplazar el aviso de prueba, confirmar los datos de negocio y comprobar que `TURNSTILE_SECRET` corresponde al widget de producción.
 
 El Worker acepta hasta 16 KiB por petición y limita a 10 intentos por minuto por IP y ubicación de Cloudflare. El límite es aproximado y puede afectar a visitantes que compartan IP. Los entornos tienen espacios de nombres independientes.
 
@@ -59,7 +60,9 @@ El Worker acepta hasta 16 KiB por petición y limita a 10 intentos por minuto po
 1. Simular con `npm run deploy:pruebas -- --dry-run`.
 2. Autenticarse en la cuenta autorizada con `npx wrangler login` y comprobar `npx wrangler whoami`.
 3. Ejecutar `npm run deploy:pruebas` (`casaregularizada-pruebas`). En la URL que devuelve Wrangler, comprobar `/` con JavaScript desactivado y solicitar `/api/estado` dos veces: `fecha` debe cambiar. Revisar también las interacciones con JavaScript activo.
-4. Solo tras aprobar la publicación, `npm run deploy:produccion` (`casaregularizada`).
+4. `npm run preparar:produccion -- --dry-run` simula la carga. `npm run preparar:produccion` sube una versión de `casaregularizada` sin cambiar el tráfico del dominio. Las vistas previas pueden ser públicas mientras estén habilitadas en Cloudflare. No incluir datos privados en los recursos estáticos.
+5. Antes de publicar, revisar los enlaces de la versión candidata con `npx wrangler versions view ID --config wrangler.jsonc --env produccion`. Deben figurar `DB` de producción, `ACCESS_ISSUER`, `ACCESS_AUD`, `ADMIN_EMAILS` y `TURNSTILE_SECRET`. Los secretos de una versión sin tráfico pueden faltar en compilaciones posteriores. Para incorporarlos sin activar la versión, usar `npm run preparar:produccion -- --secrets-file RUTA_JSON_PRIVADA` con un archivo temporal protegido fuera del repositorio. Evitar `wrangler secret put` durante la preparación: puede generar un despliegue activo.
+6. Solo tras aprobar la publicación, desplegar la versión final verificada y comprobar las rutas del dominio, `workers.dev` y las vistas previas. `npm run deploy:produccion` recompila y publica directamente; no utilizarlo para preparar versiones ni para promover una versión ya revisada.
 
 ## Referencia previa a Astro
 

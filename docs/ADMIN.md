@@ -20,11 +20,11 @@ La bandeja está en `https://pruebas.casaregularizada.cl/admin`. La portada y el
 
 ## MFA obligatorio en producción
 
-Antes de publicar, crear una aplicación de Access con su propio AUD para `/admin` y `/admin/*` en el dominio definitivo. Configurar los secretos en el Worker de producción. La validación del JWT en el Worker comprueba la identidad; Cloudflare Access debe exigir el segundo factor.
+La aplicación de producción protege `/admin` y `/admin/*` con su propio AUD. La validación del JWT en el Worker comprueba la identidad; Cloudflare Access debe exigir el segundo factor.
 
 1. En **Zero Trust → Access controls → Access settings**, habilitar **Allow multi-factor authentication (MFA)** con los métodos permitidos (aplicación de autenticación, biometría o llave de seguridad). Para exigir un factor independiente, dejar desactivado **Use identity provider MFA**. Revisar el impacto en las demás aplicaciones antes de modificar ajustes globales.
-2. En **Applications → aplicación de producción → Edit → Authentication → MFA**, elegir **Custom MFA settings**, seleccionar los métodos permitidos y establecer **Authentication duration → Require every login**. Guardar. Revisar que todas las políticas de acceso al panel hereden este requisito o lo apliquen con la misma exigencia.
-3. Registrar los factores de cada administrador. En sesiones nuevas, comprobar que cancelar el segundo factor impide entrar y que completarlo permite abrir la bandeja y el detalle. Verificar el cierre de sesión y el rechazo de una cuenta ajena. No habilitar datos reales hasta completar estas comprobaciones.
+2. En **Applications → aplicación de producción → Edit → Authentication → MFA**, revisar **Customize MFA settings**. La duración seleccionada es de 24 horas. Revisar que todas las políticas de acceso al panel hereden este requisito o lo apliquen con la misma exigencia. La sesión de la aplicación y la vigencia del MFA son independientes.
+3. Registrar los factores de cada administrador. Sin una verificación MFA vigente, comprobar que cancelar el segundo factor impide entrar y que completarlo permite continuar. Durante las 24 horas siguientes, Cloudflare puede recordar ese factor. Verificar el cierre de sesión y el rechazo de una cuenta ajena antes de admitir datos reales.
 
 Referencia: [MFA independiente en Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/mfa-requirements/).
 

@@ -11,7 +11,7 @@ El formulario de prueba envía consultas ficticias a D1 y permite descargar una 
 
 ## Separación y acceso
 
-El Worker usa el enlace `DB` de su entorno en `wrangler.jsonc`. Desarrollo usa almacenamiento local; `casaregularizada-pruebas` usa `casaregularizada-pruebas-db`; `casaregularizada` usará `casaregularizada-prod-db`. Solo datos ficticios en desarrollo y pruebas. El código de `src/server/` no se importa desde scripts del navegador.
+El Worker usa el enlace `DB` de su entorno en `wrangler.jsonc`. Desarrollo usa almacenamiento local; `casaregularizada-pruebas` usa `casaregularizada-pruebas-db`; `casaregularizada` usa `casaregularizada-prod-db`. Solo datos ficticios en desarrollo y pruebas. El código de `src/server/` no se importa desde scripts del navegador.
 
 El aislamiento del Worker depende de sus bindings. Las credenciales de despliegue pueden tener permisos más amplios. Revisar miembros y tokens en Cloudflare, exigir segundo factor, reservar la administración de D1 al personal autorizado y evitar credenciales de gestión en los Workers. Si se requiere separar también a los operadores y los roles abarcan toda la cuenta, usar cuentas separadas. El responsable del negocio utilizará el panel de lectura protegido por Access.
 

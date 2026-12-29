@@ -1,6 +1,6 @@
 # Plan de migración a Astro y gestión de consultas
 
-**Estado:** etapa 4 cerrada en pruebas. En `pruebas.casaregularizada.cl` se verificaron el envío ficticio con Turnstile, la escritura única en D1 y el panel privado. Producción sigue sin migrar. Antes de recibir datos reales, confirmar responsable, contacto, conservación y permisos de cuenta, y exigir MFA en el panel de producción. Ver [datos y recuperación](DATOS.md) y [operación del panel](ADMIN.md).
+**Estado:** etapa 4 cerrada en pruebas. Infraestructura de producción preparada sin sustituir la portada. Antes de recibir datos reales, confirmar responsable, contacto, conservación y permisos de cuenta, y comprobar el MFA en el panel de producción. Ver [datos y recuperación](DATOS.md) y [operación del panel](ADMIN.md).
 
 **Objetivo de la primera versión:** una persona envía una consulta desde la web, recibe confirmación de que se guardó y el responsable del estudio puede leerla en un panel privado desde el teléfono o el computador.
 
@@ -75,11 +75,21 @@ El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una A
 
 ## 5. Verificar y publicar
 
-- [ ] Exigir MFA independiente en Cloudflare Access para el panel de producción. Verificar que cada administrador debe completar el segundo factor al iniciar sesión y que ninguna política lo desactiva. Ver [configuración de producción](ADMIN.md#mfa-obligatorio-en-producción).
+### 5.1. Infraestructura de producción
+
+- [x] Aplicar `0001_consultas.sql` en D1 de producción y comprobar tabla, índice y separación de las bases.
+- [x] Preparar la versión `2c70e393-a3bc-4037-96f9-86c6882b3ac5` con la clave pública de producción y los secretos de Access. El host de consultas permanece vacío. La versión `b5577804-1b90-4238-bb55-d35a7d107d76` conserva el tráfico del dominio.
+- [x] Comprobar la redirección a Access con el AUD de producción en la bandeja y el detalle. La vista previa pública rechaza lecturas y escrituras.
+- [x] El titular confirmó que `TURNSTILE_SECRET` corresponde al widget de producción.
+- [ ] Verificar con ambas cuentas el MFA independiente de 24 horas y que ninguna política lo desactiva. Ver [configuración de producción](ADMIN.md#mfa-obligatorio-en-producción).
+
+### Validación y lanzamiento
+
+- [ ] Revisar los secretos de la versión final, deshabilitar las URL alternativas y verificar Turnstile con el envío de prueba en el dominio definitivo.
 - [ ] Automatizar pruebas de validación, inserción, duplicados y autorización. Probar de extremo a extremo en un entorno aislado: formulario → D1 → panel → respuesta manual.
 - [ ] Revisar en móvil y escritorio el flujo completo, los errores de red, los límites de envío y la protección de todas las rutas privadas. Confirmar que `GET /api/consultas` no devuelve registros.
 - [ ] Confirmar dominio, responsable, política de privacidad, servicios, precios referenciales y contacto alternativo. Verificar cuotas y alertas. Configurar secretos y permisos mínimos de despliegue.
-- [ ] Aplicar migraciones a producción, configurar Access antes de exponer el panel y publicar. Realizar un envío de prueba, comprobar su lectura y eliminarlo. Supervisar errores sin registrar datos personales.
+- [ ] Revisar si hay nuevas migraciones, comprobar Access antes de exponer el panel y publicar. Realizar un envío de prueba, comprobar su lectura y eliminarlo. Supervisar errores sin registrar datos personales.
 - [ ] Actualizar `README.md` y `docs/DIRECTRICES.md` con el flujo real de desarrollo, despliegue, administración y recuperación. Si falla el lanzamiento, restaurar la portada anterior y conservar D1 y las consultas recibidas.
 
 **Fin de la primera versión:** el responsable puede recibir y consultar mensajes sin abrir herramientas de desarrollo ni acceder directamente a la base de datos. La revisión de la bandeja es manual; las notificaciones automáticas por correo quedan para una mejora posterior.

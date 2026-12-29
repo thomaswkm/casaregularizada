@@ -12,10 +12,13 @@
     "check": "astro check",
     "db:local": "wrangler d1 migrations apply DB --local --config wrangler.jsonc --env \"\"",
     "db:pruebas": "wrangler d1 migrations apply DB --remote --config wrangler.jsonc --env pruebas",
+    "db:produccion": "wrangler d1 migrations apply DB --remote --config wrangler.jsonc --env produccion",
     "test:db": "node --test tests/d1.test.mjs",
     "test": "npm run test:db && npm run check && npm run build && node --test tests/admin.test.mjs && playwright test",
     "deploy:pruebas": "PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAHGxwwWIVxWYpAha CLOUDFLARE_ENV=pruebas astro build && wrangler deploy",
-    "deploy:produccion": "CLOUDFLARE_ENV=produccion astro build && wrangler deploy"
+    "build:produccion": "PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAHGydE1cHNkdGlzP CLOUDFLARE_ENV=produccion astro build",
+    "preparar:produccion": "npm run build:produccion && wrangler versions upload",
+    "deploy:produccion": "npm run build:produccion && wrangler deploy"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -72,6 +72,20 @@ test('cada entorno tiene una sola DB y pruebas no tiene acceso a producción', (
   assert.deepEqual(ids, ['local-only', 'bb887cac-a63c-451f-b6c1-bd2a212f8535', '37c34914-c5a1-4a09-97a6-5526c38152b5']);
 });
 
+test('producción y pruebas separan Workers, límites y widgets de Turnstile', () => {
+  const { env } = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+  const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.notEqual(env.produccion.name, env.pruebas.name);
+  assert.notEqual(env.produccion.ratelimits[0].namespace_id, env.pruebas.ratelimits[0].namespace_id);
+  const claves = [scripts['deploy:pruebas'], scripts['build:produccion']].map(comando =>
+    comando.match(/PUBLIC_TURNSTILE_SITE_KEY=(\S+)/)?.[1]);
+  assert.ok(claves.every(Boolean));
+  assert.notEqual(claves[0], claves[1]);
+  assert.match(scripts['preparar:produccion'], /wrangler versions upload$/);
+  assert.equal(env.produccion.workers_dev, false);
+  assert.equal(env.produccion.preview_urls, false);
+});
+
 test('migración desde cero, integridad, reintentos y recuperación local', async t => {
   const dir = mkdtempSync('.wrangler-test-');
   t.after(() => rmSync(dir, { recursive: true, force: true }));
