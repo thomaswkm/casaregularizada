@@ -1,6 +1,6 @@
 # Plan de migración a Astro y gestión de consultas
 
-**Estado:** etapa 1 verificada. Etapa 2 implementada en local y pruebas; producción sin migrar. Pendiente confirmar responsable, contacto, conservación y permisos de cuenta antes de recibir datos reales. Ver [datos y recuperación](DATOS.md) y [README](../README.md).
+**Estado:** etapa 1 verificada. Etapa 2 implementada en local y pruebas; producción sin migrar. Etapa 3 verificada en local y en `pruebas.casaregularizada.cl`: el envío ficticio desde el navegador pasó Turnstile y se guardó una sola vez en D1 de pruebas. Pendiente confirmar responsable, contacto, conservación y permisos de cuenta antes de recibir datos reales. Ver [datos y recuperación](DATOS.md) y [README](../README.md).
 
 **Objetivo de la primera versión:** una persona envía una consulta desde la web, recibe confirmación de que se guardó y el responsable del estudio puede leerla en un panel privado desde el teléfono o el computador.
 
@@ -53,11 +53,11 @@ El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una A
 
 ## 3. Recibir consultas desde el formulario
 
-- [ ] Añadir nombre y correo obligatorios al formulario actual. Mantener servicio y consulta opcional. Cambiar «Enviar por correo» por «Enviar consulta» y sustituir el flujo `mailto:` y su vista previa por un envío al mismo dominio.
-- [ ] Implementar `src/pages/api/consultas.ts` como ruta dinámica. Aceptar solo `POST`, limitar el tamaño del cuerpo, validar el formato, los campos y el servicio en el servidor y descartar datos inesperados. No aceptar precios del navegador.
-- [ ] Integrar Turnstile, verificar cada token en el Worker con Siteverify y comprobar el dominio y la acción esperados. Mantener la clave secreta fuera del repositorio y del navegador. Limitar la frecuencia de envíos.
-- [ ] Insertar en D1 y confirmar solo después de una escritura correcta. Mantener el mismo `envio_id` durante un reintento del mismo envío, renovar el token de Turnstile y gestionar duplicados sin revelar datos almacenados.
-- [ ] Mostrar estados accesibles de envío, éxito, validación y fallo. Evitar el doble clic, conservar los datos ante errores y limpiar el formulario tras confirmar. No prometer un correo automático.
+- [x] Añadir nombre y correo obligatorios al formulario actual. Mantener servicio y consulta opcional. Cambiar «Enviar por correo» por «Enviar consulta» y sustituir el flujo `mailto:` y su vista previa por un envío al mismo dominio.
+- [x] Implementar `src/pages/api/consultas.ts` como ruta dinámica. Aceptar solo `POST`, limitar el tamaño del cuerpo, validar el formato, los campos y el servicio en el servidor y descartar datos inesperados. No aceptar precios del navegador.
+- [x] Integrar Turnstile, verificar cada token en el Worker con Siteverify y comprobar el dominio y la acción esperados. Mantener la clave secreta fuera del repositorio y del navegador. Limitar la frecuencia de envíos.
+- [x] Insertar en D1 y confirmar solo después de una escritura correcta. Mantener el mismo `envio_id` durante un reintento del mismo envío, renovar el token de Turnstile y gestionar duplicados sin revelar datos almacenados.
+- [x] Mostrar estados accesibles de envío, éxito, validación y fallo. Evitar el doble clic, conservar los datos ante errores y limpiar el formulario tras confirmar. No prometer un correo automático.
 
 **Aceptación:** un envío válido aparece una sola vez en D1, incluso si se pierde la respuesta y se reintenta. Un correo inválido, un servicio desconocido o un token rechazado no producen registros. Ante un fallo de D1, la página permite reintentar y conserva el texto.
 

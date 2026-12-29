@@ -14,7 +14,7 @@
     "db:pruebas": "wrangler d1 migrations apply DB --remote --config wrangler.jsonc --env pruebas",
     "test:db": "node --test tests/d1.test.mjs",
     "test": "npm run test:db && npm run check && npm run build && playwright test",
-    "deploy:pruebas": "CLOUDFLARE_ENV=pruebas astro build && wrangler deploy",
+    "deploy:pruebas": "PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAHGxwwWIVxWYpAha CLOUDFLARE_ENV=pruebas astro build && wrangler deploy",
     "deploy:produccion": "CLOUDFLARE_ENV=produccion astro build && wrangler deploy"
   },
   "devDependencies": {

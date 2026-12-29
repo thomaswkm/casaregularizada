@@ -5,11 +5,13 @@ import { servicios } from '../data/servicios';
   <div class="wrap split">
     <div><div class="label">Contacto</div><h2>Cuéntanos sobre tu casa</h2>
       <p>Indica tu comuna, los metros cuadrados y el año de construcción para confirmar el valor del servicio.</p>
-      <p id="notice">Modo de prueba: puedes revisar y copiar el correo antes de configurar el destinatario.</p>
+      <p id="notice">Modo de prueba: usa solo datos ficticios. No recibirás una respuesta del estudio.</p>
       <button type="button" class="button wa-contact"><svg aria-hidden="true"><use href="#whatsapp"/></svg>Escribir por WhatsApp</button>
     </div>
-    <form method="post">
-      <label>Servicio<select name="servicio">
+    <form method="post" action="/api/consultas" data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}>
+      <label>Nombre<input name="nombre" required autocomplete="name" maxlength="100" pattern=".*\S.*" title="Escribe tu nombre"></label>
+      <label>Correo electrónico<input name="correo" type="email" required autocomplete="email" maxlength="254"></label>
+      <label>Servicio (opcional)<select name="servicio">
         <option value="general">Consulta general</option>
         {servicios.map(({ id, nombre, precio }) => (
           <option value={id} data-price={precio}>{nombre}</option>
@@ -18,12 +20,15 @@ import { servicios } from '../data/servicios';
       <output class="price" aria-live="polite"></output>
       <label>Tu consulta (opcional)<textarea name="consulta" rows="4" maxlength="2000" aria-describedby="privacidad" placeholder="Mi casa está en…"></textarea></label>
       <div id="privacidad">
-        <p><strong>Privacidad.</strong> El formulario prepara tu consulta en tu dispositivo. El sitio aún no la almacena. Evita incluir tu RUT, documentos o datos sensibles.</p>
+        <p><strong>Privacidad.</strong> Al enviar, guardamos tu consulta en Cloudflare D1. Usamos Cloudflare Turnstile para prevenir abusos. Evita incluir tu RUT, documentos o datos sensibles.</p>
         <p>Si nos envías tu consulta, Casa Regularizada usará tus datos solo para responderte y preparar una cotización. El plazo de conservación propuesto es de hasta 12 meses desde la recepción.</p>
         <p>Para solicitar la eliminación de tus datos, escríbenos por el mismo medio que usaste para enviar la consulta e indica la fecha aproximada del envío. Verificaremos tu identidad, eliminaremos los datos manualmente y te confirmaremos el borrado.</p>
       </div>
+      <div id="turnstile"></div>
+      <noscript>Activa JavaScript para verificar y enviar tu consulta.</noscript>
+      <p role="status" id="resultado" aria-atomic="true"></p>
       <div class="actions">
-        <button class="button"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Enviar por correo</button>
+        <button type="submit" disabled class="button"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Enviar consulta</button>
         <button type="button" id="save">Guardar consulta</button>
       </div>
     </form>

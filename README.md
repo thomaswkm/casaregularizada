@@ -1,6 +1,6 @@
 # Casa Regularizada
 
-Portada de arquitectura en Temuco. Astro prerenderiza `/` y Cloudflare Workers responde a `GET /api/estado` con la hora UTC de cada petición. D1 está preparado para pruebas. El formulario todavía funciona en el dispositivo del visitante.
+Portada de arquitectura en Temuco. Astro prerenderiza `/` y Cloudflare Workers responde a `GET /api/estado` y `POST /api/consultas`. Se verificó la recepción de consultas ficticias con Turnstile y D1 en local y en `pruebas.casaregularizada.cl`.
 
 ## Desarrollo y pruebas
 
@@ -8,6 +8,7 @@ Usar Node.js 24 y npm en una terminal compatible con Bash.
 
 ```sh
 npm ci
+npm run db:local
 npm run dev
 ```
 
@@ -37,7 +38,15 @@ Crear nuevas migraciones numeradas en `migrations/` sin editar las ya aplicadas.
 
 En `public/assets/js/site.js`, dejar `whatsappNumber` vacío para probar la vista previa y copiar el mensaje localmente. Para activar `wa.me`, indicar el número internacional con código de país, solo dígitos. El usuario confirma el envío en WhatsApp.
 
-El formulario funciona por separado: `email` activa la aplicación de correo y, si está vacío, se muestra una vista previa. «Guardar consulta» descarga un TXT local. No hay reservas automáticas. Confirmar servicios y cobertura antes del lanzamiento comercial.
+## Formulario y Turnstile
+
+El formulario envía JSON al mismo dominio y solo confirma después de guardar en D1. «Guardar consulta» descarga el texto de la consulta en el dispositivo, sin nombre ni correo. No hay reservas ni correos automáticos. El identificador de reintento se conserva en memoria hasta modificar el envío, recibir confirmación o recargar la página.
+
+- **Local:** en `.dev.vars` (ignorado por Git), definir `TURNSTILE_SECRET` con la [clave ficticia de éxito de Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Usar `localhost` o `127.0.0.1`. Se necesita conexión para el widget y Siteverify. `npm test` simula esos servicios y no necesita el secreto.
+- **Pruebas:** usar [pruebas.casaregularizada.cl](https://pruebas.casaregularizada.cl/#contacto). `npm run deploy:pruebas` incluye la clave pública del widget en la compilación. El host autorizado está en `env.pruebas.vars.CONSULTAS_HOST` en `wrangler.jsonc`. Al rotar el secreto, actualizarlo en Cloudflare o con `npx wrangler secret put TURNSTILE_SECRET --config wrangler.jsonc --env pruebas`. Verificar la acción `consulta` y un envío ficticio desde un navegador normal. Las URL alternativas de Workers no admiten envíos.
+- **Producción:** mantener el host vacío hasta la etapa 5. Antes de activar, completar el aviso de privacidad y reemplazar el aviso de prueba, confirmar los datos de negocio y repetir la configuración con un widget y secretos propios. Sin host autorizado o secreto el Worker rechaza las escrituras.
+
+El Worker acepta hasta 16 KiB por petición y limita a 10 intentos por minuto por IP y ubicación de Cloudflare. El límite es aproximado y puede afectar a visitantes que compartan IP. Los entornos tienen espacios de nombres independientes.
 
 ## Despliegue en Cloudflare Workers
 

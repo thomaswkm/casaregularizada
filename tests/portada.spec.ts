@@ -37,7 +37,17 @@ test('teclado, galería y preguntas', async ({ page }, info) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('catálogo, correo, descarga y WhatsApp', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/turnstile/**', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.turnstile = {
+      render(id, options) { this.callback = options.callback; this.reset(); return 'widget'; },
+      reset() { this.callback(crypto.randomUUID()); }
+    }`,
+  }));
+});
+
+test('catálogo, descarga y WhatsApp', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#proyectos h3')).toHaveText(['Plan express', 'Plan integral', 'Plan premium']);
   const links = page.locator('[data-servicio]');
@@ -51,12 +61,58 @@ test('catálogo, correo, descarga y WhatsApp', async ({ page }) => {
   }
   await page.selectOption('select', 'plan-integral');
   await page.fill('form textarea', 'Casa en Temuco');
-  await page.click('form .button');
-  await expect(page.locator('dialog textarea')).toHaveValue(/Plan integral · 20 días\nValor referencial: 20 UF\n\nCasa en Temuco/);
-  await page.keyboard.press('Escape');
   const descarga = page.waitForEvent('download');
   await page.click('#save');
-  expect(await readFile(await (await descarga).path(), 'utf8')).toContain('Casa en Temuco');
+  expect(await readFile(await (await descarga).path(), 'utf8')).toContain('Plan integral · 20 días\nValor referencial: 20 UF\n\nCasa en Temuco');
   await page.click('.wa-float');
   await expect(page.locator('dialog .label')).toHaveText('WhatsApp');
+});
+
+test('la API solo permite POST con JSON válido', async ({ request }) => {
+  const url = '/api/consultas';
+  const lectura = await request.get(url);
+  expect(lectura.status()).toBe(405);
+  expect(lectura.headers().allow).toBe('POST');
+  expect((await request.post(url, { data: 'texto' })).status()).toBe(415);
+  expect((await request.post(url, { data: {} })).status()).toBe(400);
+  expect((await request.post(url, { data: { mensaje: 'a'.repeat(17000) } })).status()).toBe(413);
+});
+
+test('conserva el mensaje, renueva el token y evita envíos dobles', async ({ page }) => {
+  const enviados: Record<string, string>[] = [];
+  await page.route('**/api/consultas', async route => {
+    enviados.push(route.request().postDataJSON());
+    if (enviados.length === 1) return route.abort();
+    if (enviados.length === 2) return route.fulfill({ status: 503 });
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/#contacto');
+  const enviar = page.getByRole('button', { name: 'Enviar consulta' });
+  const mensaje = page.locator('form textarea');
+  const estado = page.locator('#resultado');
+  await enviar.click();
+  await expect(page.getByLabel('Nombre')).toBeFocused();
+  await page.getByLabel('Nombre').fill('Prueba');
+  await page.getByLabel('Correo electrónico').fill('prueba@example.org');
+  await mensaje.fill('Casa en Temuco');
+  await page.selectOption('select', 'plan-integral');
+  await page.locator('form').evaluate(form => {
+    if (!(form instanceof HTMLFormElement)) throw new Error();
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect(estado).toContainText('No pudimos confirmar');
+  expect(enviados).toHaveLength(1);
+  await enviar.click();
+  await expect(enviar).toBeEnabled();
+  await expect(mensaje).toHaveValue('Casa en Temuco');
+  expect(enviados[1].envio_id).toBe(enviados[0].envio_id);
+  expect(enviados[1].token).not.toBe(enviados[0].token);
+  await mensaje.fill('Casa en otra comuna');
+  await enviar.click();
+  await expect(estado).toContainText('se guardó');
+  expect(enviados[2].envio_id).not.toBe(enviados[1].envio_id);
+  await expect(mensaje).toHaveValue('');
+  await expect(page.locator('select')).toHaveValue('general');
+  await expect(page.locator('output')).toBeEmpty();
 });
