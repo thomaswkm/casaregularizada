@@ -1,6 +1,6 @@
 # Plan de migración a Astro y gestión de consultas
 
-**Estado:** etapa 1 verificada. Etapa 2 implementada en local y pruebas; producción sin migrar. Etapa 3 verificada en local y en `pruebas.casaregularizada.cl`: el envío ficticio desde el navegador pasó Turnstile y se guardó una sola vez en D1 de pruebas. Pendiente confirmar responsable, contacto, conservación y permisos de cuenta antes de recibir datos reales. Ver [datos y recuperación](DATOS.md) y [README](../README.md).
+**Estado:** etapa 4 cerrada en pruebas. En `pruebas.casaregularizada.cl` se verificaron el envío ficticio con Turnstile, la escritura única en D1 y el panel privado. Producción sigue sin migrar. Antes de recibir datos reales, confirmar responsable, contacto, conservación y permisos de cuenta, y exigir MFA en el panel de producción. Ver [datos y recuperación](DATOS.md) y [operación del panel](ADMIN.md).
 
 **Objetivo de la primera versión:** una persona envía una consulta desde la web, recibe confirmación de que se guardó y el responsable del estudio puede leerla en un panel privado desde el teléfono o el computador.
 
@@ -15,7 +15,7 @@ Un repositorio y un despliegue en Cloudflare Workers con recursos estáticos, me
 | `GET /admin` | Administrador | Listar consultas desde D1, con paginación |
 | `GET /admin/consultas/[id]` | Administrador | Leer una consulta completa |
 
-El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una API pública de lectura. Cloudflare Access gestiona el inicio de sesión de una única identidad autorizada. No se guardarán contraseñas en D1.
+El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una API pública de lectura. Cloudflare Access gestiona el inicio de sesión de las cuentas autorizadas y el Worker comprueba la lista de correos. No se guardarán contraseñas en D1.
 
 **Costos:** comenzar con los planes gratuitos, comprobar cuotas y requisitos de Workers, D1, Access y Turnstile antes de publicar y configurar avisos de consumo donde estén disponibles. Presupuestar el dominio por separado. Si se agota una cuota, el formulario debe informar del fallo y ofrecer un canal alternativo confirmado.
 
@@ -63,16 +63,19 @@ El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una A
 
 ## 4. Habilitar un administrador y el panel privado
 
-- [ ] Confirmar dominio y correo del administrador. Configurar Cloudflare Access para `/admin` y todas sus subrutas, con denegación por defecto y autorización exclusiva de esa identidad mediante un proveedor con segundo factor.
-- [ ] Verificar en el servidor la firma, emisor, audiencia y vigencia del JWT de Access y la identidad permitida antes de leer D1. Usar una biblioteca mantenida. Rechazar accesos si falta configuración. Deshabilitar o proteger URLs alternativas de Workers y vistas previas para impedir accesos directos.
-- [ ] Crear páginas dinámicas bajo `src/pages/admin/`. Mostrar primero las consultas recientes, 20 por página, con fecha local de Chile, nombre y servicio. En el detalle mostrar correo, mensaje y enlace para responder desde la aplicación de correo.
-- [ ] Escapar el contenido recibido, impedir caché de respuestas privadas (`Cache-Control: private, no-store`), excluir el panel de la indexación y ofrecer cierre de sesión. Incluir estados de lista vacía, consulta inexistente y error de lectura.
-- [ ] Documentar cómo dar de baja al administrador, revocar sesiones y cambiar la identidad autorizada. El panel inicial será de solo lectura. El borrado por privacidad se realizará mediante un procedimiento restringido de administración de D1.
+**Estado:** cerrada. Funcionamiento confirmado en `pruebas.casaregularizada.cl/admin`. Cloudflare Access y el Worker están configurados para dos cuentas. Las pruebas usan solo datos ficticios. El MFA independiente obligatorio se verificará en producción antes del lanzamiento.
+
+- [x] Proteger `/admin` y sus subrutas con Cloudflare Access y Google. Comprobar en pruebas automatizadas que el Worker admite las dos identidades autorizadas y rechaza otras cuentas.
+- [x] Verificar en el servidor la firma, emisor, audiencia y vigencia del JWT de Access y la identidad permitida antes de leer D1. Usar una biblioteca mantenida. Rechazar accesos si falta configuración. Deshabilitar o proteger URLs alternativas de Workers y vistas previas para impedir accesos directos.
+- [x] Crear páginas dinámicas bajo `src/pages/admin/`. Mostrar primero las consultas recientes, 20 por página, con fecha local de Chile, nombre y servicio. En el detalle mostrar correo, mensaje y enlace para responder desde la aplicación de correo.
+- [x] Escapar el contenido recibido, impedir caché de respuestas privadas (`Cache-Control: private, no-store`), excluir el panel de la indexación y ofrecer cierre de sesión. Incluir estados de lista vacía, consulta inexistente y error de lectura.
+- [x] Documentar cómo dar de baja al administrador, revocar sesiones y cambiar la identidad autorizada. El panel inicial será de solo lectura. El borrado por privacidad se realizará mediante un procedimiento restringido de administración de D1.
 
 **Aceptación:** el administrador puede iniciar sesión, leer una consulta y cerrar sesión. Un visitante anónimo, otra cuenta o una sesión vencida no pueden acceder ni por enlace directo ni por una URL alternativa. Un mensaje con etiquetas HTML se muestra como texto.
 
 ## 5. Verificar y publicar
 
+- [ ] Exigir MFA independiente en Cloudflare Access para el panel de producción. Verificar que cada administrador debe completar el segundo factor al iniciar sesión y que ninguna política lo desactiva. Ver [configuración de producción](ADMIN.md#mfa-obligatorio-en-producción).
 - [ ] Automatizar pruebas de validación, inserción, duplicados y autorización. Probar de extremo a extremo en un entorno aislado: formulario → D1 → panel → respuesta manual.
 - [ ] Revisar en móvil y escritorio el flujo completo, los errores de red, los límites de envío y la protección de todas las rutas privadas. Confirmar que `GET /api/consultas` no devuelve registros.
 - [ ] Confirmar dominio, responsable, política de privacidad, servicios, precios referenciales y contacto alternativo. Verificar cuotas y alertas. Configurar secretos y permisos mínimos de despliegue.

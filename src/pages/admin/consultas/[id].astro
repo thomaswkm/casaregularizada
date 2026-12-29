@@ -1,0 +1,37 @@
+---
+import Panel from '../../../layouts/Panel.astro';
+import { fechaChile, servicio } from '../../../server/bandeja';
+import { leerConsulta } from '../../../server/consultas';
+
+export const prerender = false;
+const db = Astro.locals.adminDB;
+if (!db) return new Response(null, { status: 403 });
+const id = Astro.params.id ?? '';
+const consulta = /^[a-f0-9-]{36}$/.test(id)
+  ? await leerConsulta(db, id).catch(() => undefined)
+  : null;
+if (consulta === undefined) Astro.response.status = 503;
+if (consulta === null) Astro.response.status = 404;
+---
+<Panel titulo="Detalle de consulta">
+  <a href="/admin">← Volver a consultas</a>
+  {consulta === undefined ? <p role="alert">No se pudo cargar la consulta. Recarga la página para volver a intentarlo.</p>
+    : consulta === null ? <p>Esta consulta no existe o fue eliminada.</p>
+    : <article>
+      <time datetime={consulta.creada_en}>{fechaChile(consulta.creada_en)} · Santiago</time>
+      <h2>{consulta.nombre}</h2>
+      <div>{consulta.correo}</div>
+      <h3>Servicio</h3>
+      <div>{servicio(consulta.servicio_id)}</div>
+      <h3>Mensaje</h3>
+      <p>{consulta.mensaje || 'Sin mensaje.'}</p>
+      <a class="button" href={`mailto:${encodeURIComponent(consulta.correo).replace('%40', '@')}`}>Responder por correo</a>
+    </article>}
+</Panel>
+<style>
+  article { margin-top:20px; background:white; border:1px solid var(--line); border-radius:14px; padding:clamp(18px,4vw,36px) }
+  h2 { margin:12px 0 4px; font-size:28px }
+  h3 { margin:24px 0 4px; font-size:16px }
+  p { white-space:pre-wrap; margin:0 0 28px }
+  a:not(.button) { text-decoration:underline; font-weight:600 }
+</style>

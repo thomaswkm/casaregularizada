@@ -78,6 +78,16 @@ test('la API solo permite POST con JSON válido', async ({ request }) => {
   expect((await request.post(url, { data: { mensaje: 'a'.repeat(17000) } })).status()).toBe(413);
 });
 
+test('el panel sin Access no expone datos ni permite caché', async ({ request }) => {
+  for (const ruta of ['/admin', '/admin/', `/admin/consultas/${crypto.randomUUID()}`]) {
+    const res = await request.get(ruta, { headers: { 'Cf-Access-Jwt-Assertion': 'invalido' } });
+    expect(res.status()).toBe(403);
+    expect(res.headers()['cache-control']).toBe('private, no-store');
+    expect(res.headers()['x-robots-tag']).toContain('noindex');
+    expect(await res.text()).toBe('Acceso denegado.');
+  }
+});
+
 test('conserva el mensaje, renueva el token y evita envíos dobles', async ({ page }) => {
   const enviados: Record<string, string>[] = [];
   await page.route('**/api/consultas', async route => {

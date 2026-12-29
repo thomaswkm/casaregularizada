@@ -25,6 +25,10 @@ npm run dev
 
 Crear nuevas migraciones numeradas en `migrations/` sin editar las ya aplicadas. Al cambiar identificadores del catálogo, actualizar la restricción de servicios con una migración que conserve los datos históricos. Producción se migra en la etapa 5. Ver [privacidad, borrado y recuperación](docs/DATOS.md).
 
+## Panel privado
+
+`/admin` y `/admin/consultas/[id]` se renderizan en el Worker. Antes de habilitarlos, seguir [configuración de Cloudflare Access, pruebas y baja del administrador](docs/ADMIN.md). Sin los tres secretos de Access el panel devuelve `403`. La configuración remota desactiva `workers.dev` y las vistas previas.
+
 ## Edición
 
 - Portada: `src/pages/index.astro`. Metadatos: `src/layouts/Base.astro`. Secciones y preguntas frecuentes: `src/components/`.

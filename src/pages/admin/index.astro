@@ -1,0 +1,48 @@
+---
+import Panel from '../../layouts/Panel.astro';
+import { fechaChile, listarConsultas, servicio } from '../../server/bandeja';
+
+export const prerender = false;
+const db = Astro.locals.adminDB;
+if (!db) return new Response(null, { status: 403 });
+const pagina = await listarConsultas(db, Astro.url.searchParams).catch(() => undefined);
+if (pagina === undefined) Astro.response.status = 503;
+if (pagina === null) Astro.response.status = 400;
+---
+<Panel titulo="Consultas">
+  {pagina === undefined ? <p role="alert">No se pudieron cargar las consultas. <a href="/admin">Reintentar</a></p>
+    : pagina === null ? <p>Página inválida. <a href="/admin">Ver las más recientes</a></p>
+    : pagina.filas.length === 0 ? <p>No hay consultas en esta página. <a href="/admin">Actualizar bandeja</a></p>
+    : <>
+      <p>De más recientes a más antiguas · Hora de Santiago</p>
+      <ul>
+        {pagina.filas.map(fila => (
+          <li>
+            <a href={`/admin/consultas/${fila.id}`}>
+              <strong>{fila.nombre}</strong>
+              <span>{servicio(fila.servicio_id)}</span>
+              <time datetime={fila.creada_en}>{fechaChile(fila.creada_en)}</time>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <nav aria-label="Páginas de consultas">
+        {pagina.nuevas && <a href={pagina.nuevas}>← Más recientes</a>}
+        {pagina.anteriores && <a href={pagina.anteriores}>Más antiguas →</a>}
+      </nav>
+    </>}
+</Panel>
+<style>
+  ul { padding:0; list-style:none; background:white; border:1px solid var(--line); border-radius:14px }
+  li + li { border-top:1px solid var(--line) }
+  li a { display:grid; grid-template-columns:1fr 1.4fr auto 20px; gap:16px; padding:18px 22px }
+  li a:hover { background:#007e790a }
+  time { font-size:14px }
+  nav { display:flex; position:static; width:auto; padding:0; background:none; box-shadow:none; justify-content:space-between; flex-wrap:wrap }
+  p a, nav a { text-decoration:underline; font-weight:600 }
+  @media(max-width:700px) {
+    li a { grid-template-columns:1fr auto; gap:4px; padding:16px }
+    li a :last-child { grid-area:1/2/4/3 }
+  }
+</style>

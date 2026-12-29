@@ -42,6 +42,7 @@ Implementar una landing page de una sola página para presentar los servicios de
 - Secciones: presentación, servicios, visita en terreno, anteproyectos, preguntas frecuentes, beneficios, contacto y pie de página.
 - Identidad: blanco, azul y verde del logo, tipografías locales Lora y DM Sans.
 - Formulario con Turnstile, validación en el Worker y almacenamiento en D1. Solo datos ficticios hasta aprobar la publicación. Se conserva la descarga TXT. Correo de atención y WhatsApp pendientes.
+- Panel de consultas de solo lectura bajo `/admin`, con Cloudflare Access y validación de identidad en el Worker. Mantener la administración fuera de los recursos estáticos. Ver [operación del panel](ADMIN.md).
 - Los servicios son una propuesta editorial que debe confirmarse. Las fotografías son ilustrativas.
 - Se incluyen título, descripción y metadatos sociales básicos. La extensión del dominio aún no se ha confirmado: `casaregularizada` identifica el proyecto, pero no permite deducir si el dominio será `.cl`, `.com` u otro.
 - La URL canónica, `og:url`, imagen social, `robots.txt`, `sitemap.xml` y datos estructurados quedan para el cierre de contenido y dominio.
