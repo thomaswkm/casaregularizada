@@ -17,7 +17,11 @@ import { servicios } from '../data/servicios';
       </select></label>
       <output class="price" aria-live="polite"></output>
       <label>Tu consulta (opcional)<textarea name="consulta" rows="4" maxlength="2000" aria-describedby="privacidad" placeholder="Mi casa está en…"></textarea></label>
-      <p id="privacidad">Usa este espacio para describir tu proyecto. Evita incluir RUT, documentos o datos sensibles. Este formulario prepara tu consulta en tu dispositivo. Casa Regularizada aún no la guarda en el sitio.</p>
+      <div id="privacidad">
+        <p><strong>Privacidad.</strong> El formulario prepara tu consulta en tu dispositivo. El sitio aún no la almacena. Evita incluir tu RUT, documentos o datos sensibles.</p>
+        <p>Si nos envías tu consulta, Casa Regularizada usará tus datos solo para responderte y preparar una cotización. El plazo de conservación propuesto es de hasta 12 meses desde la recepción.</p>
+        <p>Para solicitar la eliminación de tus datos, escríbenos por el mismo medio que usaste para enviar la consulta e indica la fecha aproximada del envío. Verificaremos tu identidad, eliminaremos los datos manualmente y te confirmaremos el borrado.</p>
+      </div>
       <div class="actions">
         <button class="button"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Enviar por correo</button>
         <button type="button" id="save">Guardar consulta</button>
