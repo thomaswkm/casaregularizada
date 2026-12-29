@@ -15,15 +15,15 @@ La bandeja está en `https://pruebas.casaregularizada.cl/admin`. La portada y el
    | `ACCESS_AUD` | AUD de esta aplicación, sin comillas |
    | `ADMIN_EMAILS` | Correos completos de la política separados por comas, por ejemplo `uno@example.org,dos@example.org` |
 
-   Como alternativa, usar `npx wrangler secret put NOMBRE --env pruebas --config wrangler.jsonc` para cada valor. No modificar `TURNSTILE_SECRET`. El Worker rechaza solicitudes sin configuración, fuera del host HTTPS de `CONSULTAS_HOST` o sin un JWT válido de la aplicación y del administrador. `workers.dev` y las vistas previas se desactivan en Wrangler.
+   Como alternativa, usar `npx wrangler secret put NOMBRE --env pruebas --config wrangler.jsonc` para cada valor. No modificar `TURNSTILE_SECRET`. El Worker rechaza solicitudes sin configuración, fuera del host HTTPS de `ADMIN_HOST` o sin un JWT válido de la aplicación y del administrador. `CONSULTAS_HOST` controla únicamente la recepción del formulario.
 5. En ventana privada comprobar que tanto `/admin` como `/admin/consultas/identificador` exigen inicio de sesión. Verificar que `/` y `/api/estado` siguen siendo públicos. Entrar con cada cuenta permitida, abrir una consulta ficticia, verificar la dirección de respuesta y pulsar **Cerrar sesión**. Volver a solicitar el detalle: debe requerir autenticación. Probar también una cuenta no autorizada y una sesión vencida. No compartir cookies, JWT ni capturas con datos de consultas.
 
-## MFA obligatorio en producción
+## Acceso en producción
 
-La aplicación de producción protege `/admin` y `/admin/*` con su propio AUD. La validación del JWT en el Worker comprueba la identidad; Cloudflare Access debe exigir el segundo factor.
+La aplicación de producción protege `/admin` y `/admin/*` con su propio AUD. El Worker valida el JWT y la lista `ADMIN_EMAILS`. El MFA independiente se gestiona en Cloudflare Access. Verificar la política efectiva antes de recibir datos reales. Si se vuelve a exigir MFA independiente:
 
 1. En **Zero Trust → Access controls → Access settings**, habilitar **Allow multi-factor authentication (MFA)** con los métodos permitidos (aplicación de autenticación, biometría o llave de seguridad). Para exigir un factor independiente, dejar desactivado **Use identity provider MFA**. Revisar el impacto en las demás aplicaciones antes de modificar ajustes globales.
-2. En **Applications → aplicación de producción → Edit → Authentication → MFA**, revisar **Customize MFA settings**. La duración seleccionada es de 24 horas. Revisar que todas las políticas de acceso al panel hereden este requisito o lo apliquen con la misma exigencia. La sesión de la aplicación y la vigencia del MFA son independientes.
+2. Habilitar **Access settings → Manage your App Launcher** con una política limitada a los administradores para que puedan registrar sus dispositivos. En **Applications → aplicación de producción → Edit → Authentication → MFA**, revisar **Customize MFA settings** y elegir la duración. La sesión de la aplicación y la vigencia del MFA son independientes.
 3. Registrar los factores de cada administrador. Sin una verificación MFA vigente, comprobar que cancelar el segundo factor impide entrar y que completarlo permite continuar. Durante las 24 horas siguientes, Cloudflare puede recordar ese factor. Verificar el cierre de sesión y el rechazo de una cuenta ajena antes de admitir datos reales.
 
 Referencia: [MFA independiente en Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/mfa-requirements/).

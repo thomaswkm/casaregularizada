@@ -1,14 +1,21 @@
 ---
 import { servicios } from '../data/servicios';
+import { env } from 'cloudflare:workers';
+const sitekey = env.CONSULTAS_HOST ? env.TURNSTILE_SITE_KEY : undefined;
+const produccion = env.ADMIN_HOST === 'casaregularizada.cl';
+const whatsapp = env.WHATSAPP_NUMBER ?? '';
+const mostrarWhatsApp = !produccion || /^[1-9]\d{7,14}$/.test(whatsapp);
 ---
 <section id="contacto">
   <div class="wrap split">
     <div><div class="label">Contacto</div><h2>Cuéntanos sobre tu casa</h2>
       <p>Indica tu comuna, los metros cuadrados y el año de construcción para confirmar el valor del servicio.</p>
-      <p id="notice">Modo de prueba: usa solo datos ficticios. No recibirás una respuesta del estudio.</p>
-      <button type="button" class="button wa-contact"><svg aria-hidden="true"><use href="#whatsapp"/></svg>Escribir por WhatsApp</button>
+      <p id="notice">{produccion
+        ? 'Revisaremos tu consulta y te responderemos al correo que indiques.'
+        : 'Modo de prueba: usa solo datos ficticios. No recibirás una respuesta del estudio.'}</p>
+      {mostrarWhatsApp && <button type="button" class="button wa-contact" data-number={whatsapp}><svg aria-hidden="true"><use href="#whatsapp"/></svg>Escribir por WhatsApp</button>}
     </div>
-    <form method="post" action="/api/consultas" data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}>
+    <form method="post" action="/api/consultas" data-sitekey={sitekey}>
       <label>Nombre<input name="nombre" required autocomplete="name" maxlength="100" pattern=".*\S.*" title="Escribe tu nombre"></label>
       <label>Correo electrónico<input name="correo" type="email" required autocomplete="email" maxlength="254"></label>
       <label>Servicio (opcional)<select name="servicio">
@@ -21,8 +28,8 @@ import { servicios } from '../data/servicios';
       <label>Tu consulta (opcional)<textarea name="consulta" rows="4" maxlength="2000" aria-describedby="privacidad" placeholder="Mi casa está en…"></textarea></label>
       <div id="privacidad">
         <p><strong>Privacidad.</strong> Al enviar, guardamos tu consulta en Cloudflare D1. Usamos Cloudflare Turnstile para prevenir abusos. Evita incluir tu RUT, documentos o datos sensibles.</p>
-        <p>Si nos envías tu consulta, Casa Regularizada usará tus datos solo para responderte y preparar una cotización. El plazo de conservación propuesto es de hasta 12 meses desde la recepción.</p>
-        <p>Para solicitar la eliminación de tus datos, escríbenos por el mismo medio que usaste para enviar la consulta e indica la fecha aproximada del envío. Verificaremos tu identidad, eliminaremos los datos manualmente y te confirmaremos el borrado.</p>
+        <p>Casa Regularizada usará tus datos solo para responderte y preparar una cotización.</p>
+        <p>Para solicitar acceso, corrección o eliminación de tus datos, usa este formulario con el mismo correo e indica en el mensaje la fecha aproximada del envío. Verificaremos tu identidad antes de atender la solicitud. El borrado es manual y te lo confirmaremos por correo.</p>
       </div>
       <div id="turnstile"></div>
       <noscript>Activa JavaScript para verificar y enviar tu consulta.</noscript>
@@ -34,13 +41,13 @@ import { servicios } from '../data/servicios';
     </form>
   </div>
 </section>
-<button type="button" class="wa-float" aria-label="Escribir por WhatsApp" title="Escribir por WhatsApp"><svg><use href="#whatsapp"/></svg></button>
+{mostrarWhatsApp && <button type="button" class="wa-float" aria-label="Escribir por WhatsApp" title="Escribir por WhatsApp"><svg><use href="#whatsapp"/></svg></button>}
 <dialog id="preview" aria-labelledby="preview-title">
   <button type="button" class="close" aria-label="Cerrar">×</button>
   <div class="label"></div>
   <h2 id="preview-title">Tu mensaje</h2>
   <textarea rows="7" aria-label="Mensaje"></textarea>
-  <p role="status">Vista previa de prueba. No se enviará ningún mensaje.</p>
+  <p role="status">Vista previa. No se enviará ningún mensaje.</p>
   <div class="actions">
     <button type="button" class="button" id="copy">Copiar mensaje</button>
   </div>

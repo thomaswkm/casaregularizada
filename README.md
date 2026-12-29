@@ -41,7 +41,7 @@ Crear nuevas migraciones numeradas en `migrations/` sin editar las ya aplicadas.
 - Precios, condiciones y plazos ilustrativos tomados de [Mi Casa en Regla](https://www.micasaenregla.cl/). Validarlos antes de publicar.
 - Alcance y decisiones: `docs/DIRECTRICES.md`.
 
-En `public/assets/js/site.js`, dejar `whatsappNumber` vacío para probar la vista previa y copiar el mensaje localmente. Para activar `wa.me`, indicar el número internacional con código de país, solo dígitos. El usuario confirma el envío en WhatsApp.
+Para activar `wa.me`, definir `WHATSAPP_NUMBER` en las variables públicas del entorno en `wrangler.jsonc` y recompilar. Usar el número internacional con código de país, solo dígitos. Sin número, producción oculta los botones y los otros entornos permiten copiar un mensaje de prueba.
 
 ## Formulario y Turnstile
 
@@ -49,11 +49,13 @@ El formulario envía JSON al mismo dominio y solo confirma después de guardar e
 
 - **Local:** en `.dev.vars` (ignorado por Git), definir `TURNSTILE_SECRET` con la [clave ficticia de éxito de Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Usar `localhost` o `127.0.0.1`. Se necesita conexión para el widget y Siteverify. `npm test` simula esos servicios y no necesita el secreto.
 - **Pruebas:** usar [pruebas.casaregularizada.cl](https://pruebas.casaregularizada.cl/#contacto). `npm run deploy:pruebas` incluye la clave pública del widget en la compilación. El host autorizado está en `env.pruebas.vars.CONSULTAS_HOST` en `wrangler.jsonc`. Al rotar el secreto, actualizarlo en Cloudflare o con `npx wrangler secret put TURNSTILE_SECRET --config wrangler.jsonc --env pruebas`. Verificar la acción `consulta` y un envío ficticio desde un navegador normal. Las URL alternativas de Workers no admiten envíos.
-- **Producción:** `npm run build:produccion` integra la clave pública del widget de producción. Mantener `env.produccion.vars.CONSULTAS_HOST` vacío hasta aprobar el lanzamiento: bloquea tanto la recepción como el panel. Antes de establecer `casaregularizada.cl`, completar el aviso de privacidad, reemplazar el aviso de prueba, confirmar los datos de negocio y comprobar que `TURNSTILE_SECRET` corresponde al widget de producción.
+- **Producción:** `ADMIN_HOST=casaregularizada.cl` permite el panel protegido por Access. `CONSULTAS_HOST=casaregularizada.cl` permite recibir consultas en D1 de producción. El componente usa `TURNSTILE_SITE_KEY` del entorno de Wrangler al compilar. Para pausar la recepción conservando el panel, vaciar `CONSULTAS_HOST`, recompilar y desplegar. Comprobar que el formulario quede sin clave pública y que la API devuelva `503` ante un POST JSON.
 
 El Worker acepta hasta 16 KiB por petición y limita a 10 intentos por minuto por IP y ubicación de Cloudflare. El límite es aproximado y puede afectar a visitantes que compartan IP. Los entornos tienen espacios de nombres independientes.
 
 ## Despliegue en Cloudflare Workers
+
+**Un push a `master` puede publicar en producción automáticamente.** Cloudflare Workers Builds desplegó el commit `779b603` en `casaregularizada`. Revisar **Workers & Pages → casaregularizada → Settings → Build** y la comprobación de GitHub `Workers Builds: casaregularizada` antes de fusionar cambios. Un despliegue manual puede quedar reemplazado por la siguiente compilación de esa rama.
 
 `wrangler.jsonc` separa local, pruebas y producción. Se usa el adaptador oficial 14.x por su compatibilidad con Wrangler. Cada comando selecciona el entorno durante la compilación y Wrangler usa la configuración generada por el adaptador. No subir un ZIP.
 

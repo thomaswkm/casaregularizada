@@ -1,6 +1,6 @@
 # Plan de migración a Astro y gestión de consultas
 
-**Estado:** etapa 4 cerrada en pruebas. Infraestructura de producción preparada sin sustituir la portada. Antes de recibir datos reales, confirmar responsable, contacto, conservación y permisos de cuenta, y comprobar el MFA en el panel de producción. Ver [datos y recuperación](DATOS.md) y [operación del panel](ADMIN.md).
+**Estado:** formulario y panel privado habilitados en producción. Pendiente confirmar responsable, contacto, conservación, permisos y política de autenticación. Ver [datos y recuperación](DATOS.md) y [operación del panel](ADMIN.md).
 
 **Objetivo de la primera versión:** una persona envía una consulta desde la web, recibe confirmación de que se guardó y el responsable del estudio puede leerla en un panel privado desde el teléfono o el computador.
 
@@ -78,10 +78,10 @@ El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una A
 ### 5.1. Infraestructura de producción
 
 - [x] Aplicar `0001_consultas.sql` en D1 de producción y comprobar tabla, índice y separación de las bases.
-- [x] Preparar la versión `2c70e393-a3bc-4037-96f9-86c6882b3ac5` con la clave pública de producción y los secretos de Access. El host de consultas permanece vacío. La versión `b5577804-1b90-4238-bb55-d35a7d107d76` conserva el tráfico del dominio.
+- [x] Preparar los secretos de Access y separar `ADMIN_HOST` de `CONSULTAS_HOST` para controlar el panel y el formulario de forma independiente. Workers Builds publicó automáticamente el commit `779b603` de `master` tras la preparación inicial.
 - [x] Comprobar la redirección a Access con el AUD de producción en la bandeja y el detalle. La vista previa pública rechaza lecturas y escrituras.
 - [x] El titular confirmó que `TURNSTILE_SECRET` corresponde al widget de producción.
-- [ ] Verificar con ambas cuentas el MFA independiente de 24 horas y que ninguna política lo desactiva. Ver [configuración de producción](ADMIN.md#mfa-obligatorio-en-producción).
+- [ ] Verificar con ambas cuentas el inicio y cierre de sesión y revisar la política de segundo factor antes de admitir datos reales. Ver [configuración de producción](ADMIN.md#acceso-en-producción).
 
 ### Validación y lanzamiento
 

@@ -28,7 +28,7 @@ test('panel con JWT firmado, D1 aislada, paginación y texto escapado', async t 
     compatibility_flags: ['nodejs_compat'], no_bundle: true,
     rules: [{ type: 'ESModule', globs: ['**/*.mjs'] }],
     d1_databases: [{ binding: 'DB', database_name: 'panel-test', database_id: 'test' }],
-    vars: { CONSULTAS_HOST: host, ACCESS_ISSUER: issuer, ACCESS_AUD: 'panel',
+    vars: { ADMIN_HOST: host, CONSULTAS_HOST: '', ACCESS_ISSUER: issuer, ACCESS_AUD: 'panel',
       ADMIN_EMAILS: `${email}, Segunda@example.org` },
   }));
   const server = createTestHarness({ workers: [{ configPath }] });
@@ -61,6 +61,10 @@ test('panel con JWT firmado, D1 aislada, paginación y texto escapado', async t 
   await worker.applyD1Migrations('DB');
   assert.match(await (await pedir('/admin')).text(), /No hay consultas/);
   const { DB } = await worker.getEnv();
+  const envio = await worker.fetch(`https://${host}/api/consultas`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+  });
+  assert.equal(envio.status, 503);
   for (let i = 0; i < 21; i++) {
     await guardarConsulta(DB, {
       envio_id: crypto.randomUUID(), nombre: `Persona ${i}`,

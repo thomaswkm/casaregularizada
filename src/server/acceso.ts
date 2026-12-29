@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 
 export interface Acceso {
-  CONSULTAS_HOST: string;
+  ADMIN_HOST?: string;
   ACCESS_ISSUER?: string;
   ACCESS_AUD?: string;
   ADMIN_EMAILS?: string;
@@ -17,7 +17,7 @@ function claves(issuer: string) {
 }
 
 export async function autorizado(request: Request, config: Acceso) {
-  const { CONSULTAS_HOST: host, ACCESS_ISSUER: issuer, ACCESS_AUD: audience } = config;
+  const { ADMIN_HOST: host, ACCESS_ISSUER: issuer, ACCESS_AUD: audience } = config;
   const correos = config.ADMIN_EMAILS?.split(',').map(valor => valor.trim().toLowerCase());
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   const url = new URL(request.url);

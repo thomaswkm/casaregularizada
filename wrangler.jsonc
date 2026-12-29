@@ -20,7 +20,11 @@
       "routes": [
         { "pattern": "pruebas.casaregularizada.cl", "custom_domain": true }
       ],
-      "vars": { "CONSULTAS_HOST": "pruebas.casaregularizada.cl" },
+      "vars": {
+        "ADMIN_HOST": "pruebas.casaregularizada.cl",
+        "CONSULTAS_HOST": "pruebas.casaregularizada.cl",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHGxwwWIVxWYpAha"
+      },
       "ratelimits": [
         { "name": "LIMITE", "namespace_id": "3102", "simple": { "limit": 10, "period": 60 } }
       ],
@@ -32,7 +36,11 @@
       "name": "casaregularizada",
       "workers_dev": false,
       "preview_urls": false,
-      "vars": { "CONSULTAS_HOST": "" },
+      "vars": {
+        "ADMIN_HOST": "casaregularizada.cl",
+        "CONSULTAS_HOST": "casaregularizada.cl",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHGydE1cHNkdGlzP"
+      },
       "ratelimits": [
         { "name": "LIMITE", "namespace_id": "3103", "simple": { "limit": 10, "period": 60 } }
       ],

@@ -77,8 +77,9 @@ test('producción y pruebas separan Workers, límites y widgets de Turnstile', (
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
   assert.notEqual(env.produccion.name, env.pruebas.name);
   assert.notEqual(env.produccion.ratelimits[0].namespace_id, env.pruebas.ratelimits[0].namespace_id);
-  const claves = [scripts['deploy:pruebas'], scripts['build:produccion']].map(comando =>
-    comando.match(/PUBLIC_TURNSTILE_SITE_KEY=(\S+)/)?.[1]);
+  const claves = [env.pruebas.vars.TURNSTILE_SITE_KEY, env.produccion.vars.TURNSTILE_SITE_KEY];
+  assert.equal(env.produccion.vars.CONSULTAS_HOST, 'casaregularizada.cl');
+  assert.equal(env.produccion.vars.ADMIN_HOST, 'casaregularizada.cl');
   assert.ok(claves.every(Boolean));
   assert.notEqual(claves[0], claves[1]);
   assert.match(scripts['preparar:produccion'], /wrangler versions upload$/);

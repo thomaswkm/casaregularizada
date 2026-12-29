@@ -1,5 +1,4 @@
-// Vacío: solo vista previa. Para activar wa.me, usar el número internacional sin + ni espacios.
-const whatsappNumber = '';
+const whatsappNumber = document.querySelector('.wa-contact')?.dataset.number ?? '';
 const menu = document.querySelector('nav');
 const toggle = document.querySelector('.toggle');
 const form = document.querySelector('form');

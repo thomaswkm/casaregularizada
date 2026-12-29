@@ -1,8 +1,8 @@
 # Consultas: privacidad y operación de D1
 
-## Antes de recibir datos reales
+## Recepción y asuntos pendientes
 
-El formulario de prueba envía consultas ficticias a D1 y permite descargar una copia local. Turnstile verifica cada intento de envío válido y el Worker utiliza la IP para limitar la frecuencia, sin guardarla en D1. Antes de admitir datos reales, sustituir el aviso de prueba y confirmar con el titular:
+El formulario de producción guarda las consultas en D1 y permite descargar una copia local. Turnstile verifica cada intento de envío válido y el Worker utiliza la IP para limitar la frecuencia, sin guardarla en D1. El sitio permite solicitar acceso, corrección o borrado mediante el formulario. Revisar la bandeja manualmente y confirmar con el titular:
 
 - Responsable propuesto: titular de Casa Regularizada. Faltan nombre o razón social y correo verificado para solicitudes de acceso, corrección y borrado.
 - Finalidad: responder consultas y preparar cotizaciones. Solicitar nombre y correo, servicio y mensaje opcionales. Evitar documentos, RUT y datos sensibles.
