@@ -1,44 +1,53 @@
 # Casa Regularizada
 
-Landing de arquitectura en Temuco, implementada en HTML, CSS y JavaScript, sin compilación.
+Portada de arquitectura en Temuco. Astro prerenderiza `/` y Cloudflare Workers responde a `GET /api/estado` con la hora UTC de cada petición. La etapa 1 no almacena consultas.
 
-## Vista local
+## Desarrollo y pruebas
 
-Abrir `index.html` directamente en el navegador, o ejecutar desde la raíz:
+Usar Node.js 24 y npm en una terminal compatible con Bash.
 
 ```sh
-python3 -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Visitar `http://localhost:8000`. Las rutas relativas permiten abrir la página también desde una subcarpeta.
+- `npm run check`: diagnósticos de Astro y TypeScript.
+- `npm run build`: genera `dist/client/index.html`, recursos públicos y el Worker en `dist/server/`.
+- `npm run preview`: tras compilar, sirve la aplicación localmente con Wrangler.
+- `npx playwright install chromium` (una vez) y `npm test`: comprueba tipos, compila y prueba con Chromium en móvil y escritorio contra Wrangler local (`127.0.0.1:8787`).
 
 ## Edición
 
-- Contenido, navegación y metadatos: `index.html`.
-- Colores, tipografías, espaciados y adaptación a móvil: `assets/css/styles.css`.
-- Marca recortada del archivo `assets/images/logo.jpeg`. Fuentes locales DM Sans y Lora con sus licencias en `assets/fonts/`.
+- Portada: `src/pages/index.astro`. Metadatos: `src/layouts/Base.astro`. Secciones y preguntas frecuentes: `src/components/`.
+- Catálogo: `src/data/servicios.ts`. Mantener estables los identificadores al modificar nombres o precios. Las tarjetas y el selector se generan durante la compilación.
+- Estilos: `public/assets/css/styles.css`. Todo `public/` es público; mantener documentos internos y secretos fuera de ese directorio.
+- Marca recortada del archivo `public/assets/images/logo.jpeg`. Fuentes locales DM Sans y Lora con sus licencias en `public/assets/fonts/`.
 - Fotografías ilustrativas de Unsplash: [casa](https://images.unsplash.com/photo-1600585154340-be6161a56a0c), [interior](https://images.unsplash.com/photo-1600607687939-ce8a6c25118c), [fachada](https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde) y [planos](https://images.unsplash.com/photo-1503387762-592deb58ef4e).
 - Fotos de catálogo de Unsplash: [vivienda](https://images.unsplash.com/photo-1568605114967-8130f3a36994), [interior](https://images.unsplash.com/photo-1600210492486-724fe5c67fb0), [ventanal](https://images.unsplash.com/photo-1600573472591-ee6b68d14c68), [cocina](https://images.unsplash.com/photo-1600585152220-90363fe7e115) y [escalera](https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea).
-- Precios, condiciones y plazos ilustrativos tomados de [Mi Casa en Regla](https://www.micasaenregla.cl/). Validarlos antes de publicar. En `index.html` los totales del catálogo se leen desde `strong`. Para asesorías actualizar el texto y `data-price`.
+- Precios, condiciones y plazos ilustrativos tomados de [Mi Casa en Regla](https://www.micasaenregla.cl/). Validarlos antes de publicar.
 - Alcance y decisiones: `docs/DIRECTRICES.md`.
 
-En `assets/js/site.js`, dejar `whatsappNumber` vacío para probar la vista previa y copiar el mensaje localmente. Para activar `wa.me`, indicar el número internacional con código de país, solo dígitos. El usuario confirma el envío en WhatsApp.
+En `public/assets/js/site.js`, dejar `whatsappNumber` vacío para probar la vista previa y copiar el mensaje localmente. Para activar `wa.me`, indicar el número internacional con código de país, solo dígitos. El usuario confirma el envío en WhatsApp.
 
 El formulario funciona por separado: `email` activa la aplicación de correo y, si está vacío, se muestra una vista previa. «Guardar consulta» descarga un TXT local. No hay reservas automáticas. Confirmar servicios y cobertura antes del lanzamiento comercial.
 
-## Publicar en Cloudflare Pages
+## Despliegue en Cloudflare Workers
 
-La página está lista para carga estática mediante [Direct Upload de Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/direct-upload/). No se ha desplegado desde este entorno: no hay una cuenta conectada.
+`wrangler.jsonc` separa local, pruebas y producción. Se usa el adaptador oficial 14.x por su compatibilidad con Wrangler. Cada comando selecciona el entorno durante la compilación y Wrangler usa la configuración generada por el adaptador. No subir un ZIP.
 
-1. Preparar una carpeta o ZIP con `index.html` en su raíz y `assets/` a su lado. No incluir `docs/`, archivos ocultos ni este README.
-2. En la cuenta de Cloudflare, acceder a **Workers & Pages** y crear un proyecto de **Pages** con **Direct Upload**.
-3. Subir la carpeta o ZIP, usar `casaregularizada` como nombre si está disponible y desplegar.
-4. Comprobar el sitio en la URL asignada y configurar el dominio definitivo en el proyecto.
+1. Simular con `npm run deploy:pruebas -- --dry-run`.
+2. Autenticarse en la cuenta autorizada con `npx wrangler login` y comprobar `npx wrangler whoami`.
+3. Ejecutar `npm run deploy:pruebas` (`casaregularizada-pruebas`). En la URL que devuelve Wrangler, comprobar `/` con JavaScript desactivado y solicitar `/api/estado` dos veces: `fecha` debe cambiar. Revisar también las interacciones con JavaScript activo.
+4. Solo tras aprobar la publicación, `npm run deploy:produccion` (`casaregularizada`).
 
-No requiere comando de compilación. La [guía oficial de HTML estático](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) cubre también la publicación desde un repositorio.
+## Referencia previa a Astro
+
+[Captura móvil](docs/capturas/antes-movil.jpg) y [escritorio](docs/capturas/antes-escritorio.jpg), tomadas en Chromium a 390 × 844 y 1440 × 900. La galería avanzaba a la segunda foto, las FAQ se desplegaban y el segundo plan preparaba una vista previa por 20 UF a 20 días. WhatsApp abría su vista previa y Escape cerraba el menú móvil. Se conserva el TXT como respaldo local mientras los canales estén pendientes.
+
+Para recuperar la portada original sin alterar el árbol de trabajo:
+
+```sh
+git archive -o portada-anterior.zip 919e09a21687559b0ec1ce6bcf1024d0785e6bd4 index.html assets
+```
 
 Cuando se confirme el dominio completo y se cierre el contenido, añadir URL canónica, `og:url`, imagen social con URL absoluta, `robots.txt` y `sitemap.xml`. No se presupone una extensión para el dominio ni se publican datos de negocio inventados.
-
-## Comprobaciones
-
-Revisar en móvil y escritorio el menú, la galería, los detalles de servicios, la selección de servicio y la preparación de la consulta.

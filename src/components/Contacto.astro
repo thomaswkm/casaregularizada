@@ -1,0 +1,37 @@
+---
+import { servicios } from '../data/servicios';
+---
+<section id="contacto">
+  <div class="wrap split">
+    <div><div class="label">Contacto</div><h2>Cuéntanos sobre tu casa</h2>
+      <p>Indica tu comuna, los metros cuadrados y el año de construcción para confirmar el valor del servicio.</p>
+      <p id="notice">Modo de prueba: puedes revisar y copiar el correo antes de configurar el destinatario.</p>
+      <button type="button" class="button wa-contact"><svg aria-hidden="true"><use href="#whatsapp"/></svg>Escribir por WhatsApp</button>
+    </div>
+    <form>
+      <label>Servicio<select name="servicio">
+        <option value="general">Consulta general</option>
+        {servicios.map(({ id, nombre, precio }) => (
+          <option value={id} data-price={precio}>{nombre}</option>
+        ))}
+      </select></label>
+      <output class="price" aria-live="polite"></output>
+      <label>Tu consulta (opcional)<textarea name="consulta" rows="4" placeholder="Mi casa está en…"></textarea></label>
+      <div class="actions">
+        <button class="button"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Enviar por correo</button>
+        <button type="button" id="save">Guardar consulta</button>
+      </div>
+    </form>
+  </div>
+</section>
+<button type="button" class="wa-float" aria-label="Escribir por WhatsApp" title="Escribir por WhatsApp"><svg><use href="#whatsapp"/></svg></button>
+<dialog id="preview" aria-labelledby="preview-title">
+  <button type="button" class="close" aria-label="Cerrar">×</button>
+  <div class="label"></div>
+  <h2 id="preview-title">Tu mensaje</h2>
+  <textarea rows="7" aria-label="Mensaje"></textarea>
+  <p role="status">Vista previa de prueba. No se enviará ningún mensaje.</p>
+  <div class="actions">
+    <button type="button" class="button" id="copy">Copiar mensaje</button>
+  </div>
+</dialog>

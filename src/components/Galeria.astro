@@ -1,0 +1,21 @@
+---
+import { asesoria } from '../data/servicios';
+---
+<section class="hero" aria-label="Presentación">
+  <img class="landscape" src="/assets/images/house.webp" fetchpriority="high" alt="Casa contemporánea con terraza iluminada entre árboles">
+  <div class="wrap">
+    <div class="label"><svg><use href="#pin"/></svg>Temuco, La Araucanía</div>
+    <h1>¿Ampliaste tu casa?<br><em>Déjala en regla.</em></h1>
+    <p>Te guiamos paso a paso, desde los planos de tu casa hasta la recepción municipal.</p>
+    <a class="button" href="#contacto" data-servicio={asesoria.id}>
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
+      {asesoria.nombre} · {asesoria.precio} <svg><use href="#arrow"/></svg>
+    </a>
+    <a class="prices-link" href="#servicios">Ver todos los precios ↓</a>
+    <div class="slider">
+      <button aria-label="Foto anterior"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+      <span aria-live="polite">01 / 03</span>
+      <button aria-label="Foto siguiente"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+</section>

@@ -6,24 +6,17 @@ Implementar una landing page de una sola página para presentar los servicios de
 
 ## Tecnología y publicación
 
-- Usar HTML semántico y CSS estándar. Mantener JavaScript fuera del proyecto hasta que una interacción concreta lo justifique.
-- Evitar frameworks, dependencias y pasos de compilación para conservar una implementación liviana y sencilla.
-- Publicar los archivos estáticos en Cloudflare Pages o en el servicio estático de Cloudflare elegido para el proyecto.
-- Mantener rutas relativas o absolutas coherentes con el dominio y la configuración de publicación.
+- Astro con TypeScript, HTML semántico y CSS estándar. Mantener el JavaScript de navegador limitado a las interacciones.
+- Prerenderizar la portada y ejecutar rutas dinámicas en Cloudflare Workers mediante el adaptador oficial y Wrangler. Separar pruebas y producción.
+- Mantener recursos públicos en `public/assets/` y excluir archivos privados del contenido estático.
 
-## Estructura inicial
+## Estructura
 
-```text
-.
-├── index.html              # Documento principal de una sola página
-├── assets/
-│   ├── css/
-│   │   └── styles.css      # Estilos globales y adaptables
-│   ├── images/             # Fotografías y recursos gráficos optimizados
-│   └── js/                 # Reservado para interacciones justificadas
-└── docs/
-    └── DIRECTRICES.md      # Alcance y criterios de implementación
-```
+- `src/pages/`: portada y rutas dinámicas.
+- `src/layouts/` y `src/components/`: plantilla y secciones.
+- `src/data/servicios.ts`: catálogo compartido por tarjetas y selector.
+- `tests/`: pruebas de navegador con Playwright.
+- `docs/`: plan de migración, directrices y capturas de referencia.
 
 ## Contenido y experiencia
 
@@ -52,7 +45,7 @@ Implementar una landing page de una sola página para presentar los servicios de
 - Los servicios son una propuesta editorial que debe confirmarse. Las fotografías son ilustrativas.
 - Se incluyen título, descripción y metadatos sociales básicos. La extensión del dominio aún no se ha confirmado: `casaregularizada` identifica el proyecto, pero no permite deducir si el dominio será `.cl`, `.com` u otro.
 - La URL canónica, `og:url`, imagen social, `robots.txt`, `sitemap.xml` y datos estructurados quedan para el cierre de contenido y dominio.
-- Las instrucciones para completar datos y publicar en Cloudflare Pages están en `README.md`. El despliegue requiere acceso a la cuenta correspondiente.
+- Las instrucciones para completar datos y publicar en Cloudflare Workers están en `README.md`. El despliegue requiere acceso a la cuenta correspondiente.
 
 ## Criterio de implementación
 

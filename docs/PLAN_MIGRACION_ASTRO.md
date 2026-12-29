@@ -1,0 +1,93 @@
+# Plan de migración a Astro y gestión de consultas
+
+**Estado:** etapa 1 implementada y probada localmente. Pendiente verificar la URL remota de pruebas con una cuenta de Cloudflare autorizada. Ver [README](../README.md) para capturas, recuperación y comandos.
+
+**Objetivo de la primera versión:** una persona envía una consulta desde la web, recibe confirmación de que se guardó y el responsable del estudio puede leerla en un panel privado desde el teléfono o el computador.
+
+## Arquitectura propuesta
+
+Un repositorio y un despliegue en Cloudflare Workers con recursos estáticos, mediante el adaptador oficial `@astrojs/cloudflare` y Wrangler. Astro genera la portada durante la compilación. El mismo Worker ejecuta las rutas dinámicas de recepción y administración. D1 se conecta al Worker mediante un enlace privado (`DB`). No hace falta contratar ni administrar un servidor.
+
+| Ruta | Acceso | Función |
+| --- | --- | --- |
+| `GET /` | Público | Portada estática con formulario y catálogo |
+| `POST /api/consultas` | Público con controles de abuso | Validar y guardar una consulta |
+| `GET /admin` | Administrador | Listar consultas desde D1, con paginación |
+| `GET /admin/consultas/[id]` | Administrador | Leer una consulta completa |
+
+El panel se renderiza en el servidor. Así se puede consultar D1 sin crear una API pública de lectura. Cloudflare Access gestiona el inicio de sesión de una única identidad autorizada. No se guardarán contraseñas en D1.
+
+**Costos:** comenzar con los planes gratuitos, comprobar cuotas y requisitos de Workers, D1, Access y Turnstile antes de publicar y configurar avisos de consumo donde estén disponibles. Presupuestar el dominio por separado. Si se agota una cuota, el formulario debe informar del fallo y ofrecer un canal alternativo confirmado.
+
+## 1. Preparar la migración y reproducir la portada
+
+- [x] Registrar capturas y comportamiento de la versión actual en móvil y escritorio. Conservar una versión recuperable antes del cambio.
+- [x] Crear el proyecto Astro con TypeScript, adaptador de Cloudflare, Wrangler y comandos de desarrollo, compilación, pruebas y despliegue. Separar configuración local, pruebas y producción.
+- [x] Migrar `index.html` a `src/pages/index.astro`, con una plantilla base y componentes para navegación, galería, servicios, preguntas frecuentes, contacto y pie. Conservar textos, anclas, metadatos, CSS, fuentes, imágenes y licencias.
+- [x] Extraer el catálogo a `src/data/servicios.ts` con identificadores estables, nombre y precio referencial. Generar desde ahí las tarjetas y el selector. Eliminar la lectura de precios desde etiquetas `strong` de `assets/js/site.js`.
+- [x] Conservar la navegación móvil, galería, detalles, selección de servicio y WhatsApp. Mantener el flujo actual de contacto hasta que el nuevo esté probado. Revisar la utilidad de la descarga TXT antes de retirarla.
+- [ ] Verificar en una URL de pruebas que la portada está prerenderizada y que una ruta dinámica puede ejecutarse en Workers. Reemplazar la carga manual del ZIP por un despliegue reproducible con Wrangler.
+
+**Aceptación:** la portada conserva su diseño y funciones, se puede navegar con teclado y el contenido principal está en el HTML inicial. Ningún recurso privado se incluye en los archivos estáticos.
+
+## 2. Preparar D1 y definir el tratamiento de datos
+
+- [ ] Crear bases independientes para pruebas y producción, con una base local para desarrollo. Usar datos ficticios fuera de producción. Versionar el esquema en `migrations/` y probarlo desde una base vacía.
+- [ ] Crear la tabla `consultas` con los siguientes campos:
+
+| Campo | Regla propuesta |
+| --- | --- |
+| `id` | UUID generado en el servidor, clave primaria |
+| `envio_id` | Identificador único de envío para evitar duplicados en reintentos |
+| `nombre` | Obligatorio, 1–100 caracteres después de recortar espacios |
+| `correo` | Obligatorio, formato válido, hasta 254 caracteres |
+| `servicio_id` | Identificador del catálogo o `general` |
+| `mensaje` | Opcional, hasta 2.000 caracteres, texto plano |
+| `creada_en` | Fecha y hora UTC asignadas por el servidor |
+
+- [ ] Indexar por fecha e identificador para paginar de forma estable. Usar consultas parametrizadas y restricciones de integridad en D1.
+- [ ] Definir responsable, finalidad, plazo de conservación, procedimiento de borrado y contacto para solicitudes de privacidad. Incluir un aviso junto al formulario. Evitar pedir documentos, RUT o datos sensibles en el mensaje.
+- [ ] Excluir nombres, correos, mensajes y tokens de los registros de aplicación y analítica. Limitar el acceso a D1 y documentar una prueba de recuperación y el tratamiento de datos eliminados tras una restauración.
+
+**Aceptación:** se puede insertar, consultar y eliminar un registro ficticio. Repetir el identificador de envío no genera una segunda fila. El entorno de pruebas no puede escribir en producción.
+
+## 3. Recibir consultas desde el formulario
+
+- [ ] Añadir nombre y correo obligatorios al formulario actual. Mantener servicio y consulta opcional. Cambiar «Enviar por correo» por «Enviar consulta» y sustituir el flujo `mailto:` y su vista previa por un envío al mismo dominio.
+- [ ] Implementar `src/pages/api/consultas.ts` como ruta dinámica. Aceptar solo `POST`, limitar el tamaño del cuerpo, validar el formato, los campos y el servicio en el servidor y descartar datos inesperados. No aceptar precios del navegador.
+- [ ] Integrar Turnstile, verificar cada token en el Worker con Siteverify y comprobar el dominio y la acción esperados. Mantener la clave secreta fuera del repositorio y del navegador. Limitar la frecuencia de envíos.
+- [ ] Insertar en D1 y confirmar solo después de una escritura correcta. Mantener el mismo `envio_id` durante un reintento del mismo envío, renovar el token de Turnstile y gestionar duplicados sin revelar datos almacenados.
+- [ ] Mostrar estados accesibles de envío, éxito, validación y fallo. Evitar el doble clic, conservar los datos ante errores y limpiar el formulario tras confirmar. No prometer un correo automático.
+
+**Aceptación:** un envío válido aparece una sola vez en D1, incluso si se pierde la respuesta y se reintenta. Un correo inválido, un servicio desconocido o un token rechazado no producen registros. Ante un fallo de D1, la página permite reintentar y conserva el texto.
+
+## 4. Habilitar un administrador y el panel privado
+
+- [ ] Confirmar dominio y correo del administrador. Configurar Cloudflare Access para `/admin` y todas sus subrutas, con denegación por defecto y autorización exclusiva de esa identidad mediante un proveedor con segundo factor.
+- [ ] Verificar en el servidor la firma, emisor, audiencia y vigencia del JWT de Access y la identidad permitida antes de leer D1. Usar una biblioteca mantenida. Rechazar accesos si falta configuración. Deshabilitar o proteger URLs alternativas de Workers y vistas previas para impedir accesos directos.
+- [ ] Crear páginas dinámicas bajo `src/pages/admin/`. Mostrar primero las consultas recientes, 20 por página, con fecha local de Chile, nombre y servicio. En el detalle mostrar correo, mensaje y enlace para responder desde la aplicación de correo.
+- [ ] Escapar el contenido recibido, impedir caché de respuestas privadas (`Cache-Control: private, no-store`), excluir el panel de la indexación y ofrecer cierre de sesión. Incluir estados de lista vacía, consulta inexistente y error de lectura.
+- [ ] Documentar cómo dar de baja al administrador, revocar sesiones y cambiar la identidad autorizada. El panel inicial será de solo lectura. El borrado por privacidad se realizará mediante un procedimiento restringido de administración de D1.
+
+**Aceptación:** el administrador puede iniciar sesión, leer una consulta y cerrar sesión. Un visitante anónimo, otra cuenta o una sesión vencida no pueden acceder ni por enlace directo ni por una URL alternativa. Un mensaje con etiquetas HTML se muestra como texto.
+
+## 5. Verificar y publicar
+
+- [ ] Automatizar pruebas de validación, inserción, duplicados y autorización. Probar de extremo a extremo en un entorno aislado: formulario → D1 → panel → respuesta manual.
+- [ ] Revisar en móvil y escritorio el flujo completo, los errores de red, los límites de envío y la protección de todas las rutas privadas. Confirmar que `GET /api/consultas` no devuelve registros.
+- [ ] Confirmar dominio, responsable, política de privacidad, servicios, precios referenciales y contacto alternativo. Verificar cuotas y alertas. Configurar secretos y permisos mínimos de despliegue.
+- [ ] Aplicar migraciones a producción, configurar Access antes de exponer el panel y publicar. Realizar un envío de prueba, comprobar su lectura y eliminarlo. Supervisar errores sin registrar datos personales.
+- [ ] Actualizar `README.md` y `docs/DIRECTRICES.md` con el flujo real de desarrollo, despliegue, administración y recuperación. Si falla el lanzamiento, restaurar la portada anterior y conservar D1 y las consultas recibidas.
+
+**Fin de la primera versión:** el responsable puede recibir y consultar mensajes sin abrir herramientas de desarrollo ni acceder directamente a la base de datos. La revisión de la bandeja es manual; las notificaciones automáticas por correo quedan para una mejora posterior.
+
+## Tentativa futura: carrito de compras
+
+Evaluar después del lanzamiento qué servicios admiten precio fijo y cuáles requieren cotización. Los identificadores del catálogo permitirán reutilizar los servicios. Si se aprueba la venta en línea, definir pedidos, precios verificados en servidor y confirmación de pagos con la pasarela. Esta versión no incluye carrito, tablas de pedidos, cuentas de clientes ni integraciones de pago.
+
+## Referencias técnicas
+
+- [Astro en Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/)
+- [Migraciones de D1](https://developers.cloudflare.com/d1/reference/migrations/)
+- [Validación de Turnstile en el servidor](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+- [Validación de tokens de Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/identity/authorization-cookie/validating-json/)

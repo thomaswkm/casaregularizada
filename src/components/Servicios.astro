@@ -1,0 +1,50 @@
+---
+import { grupos, planes, visita } from '../data/servicios';
+---
+<section class="wrap section" id="servicios">
+  <h2 class="center">Servicios y precios</h2>
+  <p class="intro">Elige la superficie para consultar por tu vivienda. Valores referenciales en pesos chilenos.</p>
+  <div class="grid">
+    {grupos.map(grupo => (
+      <article>
+        <img src={`/assets/images/${grupo.imagen}.webp`} alt="" loading="lazy" />
+        <h3>{grupo.titulo}</h3>
+        <p>{grupo.descripcion}</p>
+        {grupo.tarifas.map(({ id, etiqueta, precio, pagos }) => (
+          <a class="rate" href="#contacto" data-servicio={id}>
+            <span>{etiqueta}<strong>{precio}</strong>
+              {pagos && <small>Inicio {pagos.inicio} · Ingreso {pagos.ingreso}<br />Recepción {pagos.recepcion}</small>}
+            </span>
+            <svg><use href="#arrow"/></svg>
+          </a>
+        ))}
+      </article>
+    ))}
+  </div>
+</section>
+<section class="wrap split" id="visita">
+  <img loading="lazy" src="/assets/images/interior.webp" alt="Interior de una vivienda con luz natural">
+  <div>
+    <div class="label">{visita.nombre}</div>
+    <h2>¿Puedes regularizar tu casa?</h2>
+    <p>Visitamos tu propiedad en Temuco y comparamos lo construido con los antecedentes municipales. Te explicamos qué documentos faltan y cómo avanzar con tu trámite.</p>
+    <p class="price"><strong>{visita.precio}</strong> por 1 hora · Valor referencial</p>
+    <a href="#contacto" class="button" data-servicio={visita.id}>Solicitar visita <svg><use href="#arrow"/></svg></a>
+  </div>
+</section>
+<section class="wrap section" id="proyectos">
+  <div class="label">Diseño de viviendas</div>
+  <h2>Anteproyectos de arquitectura</h2>
+  <p>Para viviendas de hasta 250 m². Precios y plazos referenciales.</p>
+  <div class="grid">
+    {planes.map(plan => (
+      <article>
+        <img src={`/assets/images/${plan.imagen}.webp`} alt="" loading="lazy" />
+        <h3>{plan.nombre}</h3>
+        <div class="price"><strong>{plan.precio}</strong> · {plan.dias} días</div>
+        <p>{plan.descripcion}</p>
+        <a href="#contacto" data-servicio={plan.id}>Solicitar plan <svg><use href="#arrow"/></svg></a>
+      </article>
+    ))}
+  </div>
+</section>

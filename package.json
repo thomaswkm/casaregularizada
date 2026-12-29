@@ -1,0 +1,25 @@
+{
+  "name": "casaregularizada",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev --local",
+    "check": "astro check",
+    "test": "npm run check && npm run build && playwright test",
+    "deploy:pruebas": "CLOUDFLARE_ENV=pruebas astro build && wrangler deploy",
+    "deploy:produccion": "CLOUDFLARE_ENV=produccion astro build && wrangler deploy"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.11",
+    "@playwright/test": "^1.66.1",
+    "astro": "^7.5.4",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
+  }
+}

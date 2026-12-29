@@ -7,12 +7,6 @@ const toggle = document.querySelector('.toggle');
 const form = document.querySelector('form');
 const service = form.elements.servicio;
 const quote = form.querySelector('output');
-for (const link of document.querySelectorAll('[data-topic]')) {
-  const option = new Option(link.dataset.topic);
-  const priceContainer = link.closest('.rate, article');
-  option.dataset.price = link.dataset.price || priceContainer.querySelector('strong').textContent;
-  service.add(option);
-}
 function updateQuote() {
   const price = service.selectedOptions[0].dataset.price;
   quote.value = price ? `Valor referencial: ${price}` : '';
@@ -23,6 +17,7 @@ updateQuote();
 function setMenu(open) {
   menu.classList.toggle('open', open);
   toggle.setAttribute('aria-expanded', String(open));
+  if (open) menu.querySelector('a').focus();
 }
 toggle.onclick = () => setMenu(!menu.classList.contains('open'));
 document.addEventListener('keydown', event => {
@@ -34,8 +29,8 @@ document.addEventListener('keydown', event => {
 document.querySelectorAll('a').forEach(link => {
   link.onclick = () => {
     setMenu(false);
-    if (link.dataset.topic) {
-      service.value = link.dataset.topic;
+    if (link.dataset.servicio) {
+      service.value = link.dataset.servicio;
       updateQuote();
     }
   };
@@ -52,7 +47,7 @@ document.querySelectorAll('.slider button').forEach((button, index) => {
     current = (current + (index ? 1 : -1) + photos.length) % photos.length;
     const [file, alt] = photos[current];
     const image = document.querySelector('.landscape');
-    image.src = `assets/images/${file}.webp`;
+    image.src = `/assets/images/${file}.webp`;
     image.alt = alt;
     document.querySelector('.slider span').textContent = `0${current + 1} / 03`;
   };
@@ -69,7 +64,7 @@ if (email) {
 function messageText() {
   return [
     '¡Hola, Casa Regularizada! Me gustaría recibir una cotización.',
-    [service.value, quote.value].filter(Boolean).join('\n'),
+    [service.selectedOptions[0].text, quote.value].filter(Boolean).join('\n'),
     form.elements.consulta.value.trim() || '¿Qué antecedentes necesitan para evaluar mi caso?'
   ].join('\n\n');
 }
@@ -103,7 +98,7 @@ document.querySelector('#copy').onclick = async () => {
 };
 form.onsubmit = event => {
   event.preventDefault();
-  const subject = `Consulta: ${form.elements.servicio.value}`;
+  const subject = `Consulta: ${service.selectedOptions[0].text}`;
   const message = messageText();
   if (email) {
     location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
