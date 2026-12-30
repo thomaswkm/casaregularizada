@@ -3,19 +3,23 @@ import { grupos, planes, visita } from '../data/servicios';
 ---
 <section class="wrap section" id="servicios">
   <h2 class="center">Servicios y precios</h2>
-  <p class="intro">Elige la superficie para consultar por tu vivienda. Valores referenciales en pesos chilenos.</p>
+  <p class="intro">Elige un servicio para ver su descripción, qué incluye y valores referenciales en pesos chilenos.</p>
   <div class="grid">
     {grupos.map(grupo => (
       <article>
         <img src={`/assets/images/${grupo.imagen}.webp`} alt="" loading="lazy" />
         <h3>{grupo.titulo}</h3>
         <p>{grupo.descripcion}</p>
-        {grupo.tarifas.map(({ id, etiqueta, precio, pagos }) => (
-          <a class="rate" href="#contacto" data-servicio={id}>
-            <span>{etiqueta}<strong>{precio}</strong>
-              {pagos && <small>Inicio {pagos.inicio} · Ingreso {pagos.ingreso}<br />Recepción {pagos.recepcion}</small>}
+        {grupo.tarifas.map(({ id, etiqueta, precio, pagos, detalle }) => (
+          <a class="rate" href={`/servicios/${id}`}>
+            <span>
+              {etiqueta}<strong>{precio}</strong>
+              {pagos
+                ? <small>Inicio {pagos.inicio} · Ingreso {pagos.ingreso}<br />Recepción {pagos.recepcion}</small>
+                : <small>{detalle.resumen}</small>}
+              <small class="rate-more">Ver descripción y alcance</small>
             </span>
-            <svg><use href="#arrow"/></svg>
+            <svg aria-hidden="true"><use href="#arrow"/></svg>
           </a>
         ))}
       </article>
@@ -29,7 +33,10 @@ import { grupos, planes, visita } from '../data/servicios';
     <h2>¿Puedes regularizar tu casa?</h2>
     <p>Visitamos tu propiedad en Temuco y comparamos lo construido con los antecedentes municipales. Te explicamos qué documentos faltan y cómo avanzar con tu trámite.</p>
     <p class="price"><strong>{visita.precio}</strong> por 1 hora · Valor referencial</p>
-    <a href="#contacto" class="button" data-servicio={visita.id}>Solicitar visita <svg><use href="#arrow"/></svg></a>
+    <div class="actions">
+      <a href={`/servicios/${visita.id}`} class="button">Ver detalle de la visita <svg><use href="#arrow"/></svg></a>
+      <a class="text-link" href="#contacto" data-servicio={visita.id}>Solicitar visita</a>
+    </div>
   </div>
 </section>
 <section class="wrap section" id="proyectos">
@@ -43,7 +50,7 @@ import { grupos, planes, visita } from '../data/servicios';
         <h3>{plan.nombre}</h3>
         <div class="price"><strong>{plan.precio}</strong> · {plan.dias} días</div>
         <p>{plan.descripcion}</p>
-        <a href="#contacto" data-servicio={plan.id}>Solicitar plan <svg><use href="#arrow"/></svg></a>
+        <a href={`/servicios/${plan.id}`}>Ver detalle del plan <svg><use href="#arrow"/></svg></a>
       </article>
     ))}
   </div>

@@ -1,0 +1,161 @@
+---
+import { env } from 'cloudflare:workers';
+import Base from '../../layouts/Base.astro';
+import Navegacion from '../../components/Navegacion.astro';
+import Pie from '../../components/Pie.astro';
+import VistaPrevia from '../../components/VistaPrevia.astro';
+import { servicios, serviciosRelacionados, type Servicio } from '../../data/servicios';
+
+export function getStaticPaths() {
+  return servicios.map(item => ({
+    params: { id: item.id },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: Servicio;
+}
+
+const { item } = Astro.props;
+const { detalle } = item;
+const relacionados = serviciosRelacionados(item.id, 3);
+
+const produccion = env.ADMIN_HOST === 'casaregularizada.cl';
+const whatsapp = env.WHATSAPP_NUMBER ?? '';
+const mostrarWhatsApp = !produccion || /^[1-9]\d{7,14}$/.test(whatsapp);
+const mensajeWhatsApp = `¡Hola, Casa Regularizada! Quisiera consultar por ${item.nombre} (${item.precio}).`;
+
+const etiquetasSeccion = {
+  servicios: 'Servicios y precios',
+  visita: 'Visita en terreno',
+  proyectos: 'Anteproyectos',
+};
+---
+<Base
+  titulo={`${item.nombre} | Casa Regularizada`}
+  descripcion={detalle.resumen}
+  ogTitulo={`${item.nombre} · Casa Regularizada`}
+  ogDescripcion={detalle.resumen}
+>
+  <Navegacion actual={detalle.seccion} enSubpagina />
+  <main id="contenido" class="wrap service-page">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/#${detalle.seccion}`}>{etiquetasSeccion[detalle.seccion]}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{item.nombre}</span>
+    </nav>
+
+    <section class="service-hero">
+      <div class="service-summary">
+        <div class="label">{detalle.categoria}</div>
+        <h1>{item.nombre}</h1>
+        <p class="service-lead">{detalle.resumen}</p>
+        <div class="service-price">
+          <div class="service-price-row">
+            <strong>{item.precio}</strong>
+            {detalle.plazo && <span class="service-meta">{detalle.plazo}</span>}
+          </div>
+          <small>{detalle.notaPrecio}</small>
+        </div>
+        <div class="actions">
+          <a class="button" href={`/?servicio=${item.id}#contacto`}>
+            Solicitar este servicio <svg aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          {mostrarWhatsApp && (
+            <button
+              type="button"
+              class="button wa-contact"
+              data-number={whatsapp}
+              data-message={mensajeWhatsApp}
+            >
+              <svg aria-hidden="true"><use href="#whatsapp"/></svg>Consultar por WhatsApp
+            </button>
+          )}
+        </div>
+      </div>
+      <img
+        class="service-photo"
+        src={`/assets/images/${detalle.imagen}.webp`}
+        alt={detalle.imagenAlt}
+        fetchpriority="high"
+      />
+    </section>
+
+    <section class="service-section">
+      <h2>En qué consiste</h2>
+      <div class="service-copy">
+        {detalle.descripcion.map(parrafo => <p>{parrafo}</p>)}
+      </div>
+    </section>
+
+    {detalle.etapas && (
+      <section class="service-section" aria-labelledby="etapas-titulo">
+        <h2 id="etapas-titulo">Etapas y forma de pago</h2>
+        <p class="service-copy">
+          El valor total referencial ({item.precio}) se divide en 3 etapas asociadas al avance real del trámite ante la Dirección de Obras Municipales.
+        </p>
+        <ol class="stages">
+          {detalle.etapas.map(etapa => (
+            <li>
+              <div class="stage-head">
+                <h3>{etapa.titulo}</h3>
+                <strong>{etapa.precio}</strong>
+              </div>
+              <p>{etapa.descripcion}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <section class="service-section service-columns">
+      <div class="service-card">
+        <h2>Qué incluye</h2>
+        <ul class="check-list">
+          {detalle.incluye.map(punto => <li>{punto}</li>)}
+        </ul>
+      </div>
+      <div class="service-card muted">
+        <h2>Requisitos y consideraciones</h2>
+        <ul class="note-list">
+          {detalle.consideraciones.map(nota => <li>{nota}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="service-cta">
+      <div>
+        <div class="label">¿Tienes dudas sobre tu vivienda?</div>
+        <h2>Confirmemos la factibilidad de tu caso</h2>
+        <p>Cuéntanos la comuna, la superficie aproximada y el año de construcción para confirmar el valor y los documentos necesarios.</p>
+      </div>
+      <div class="actions">
+        <a class="button" href={`/?servicio=${item.id}#contacto`}>
+          Cotizar este servicio <svg aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <a class="back-link" href={`/#${detalle.seccion}`}>← Volver a {etiquetasSeccion[detalle.seccion].toLowerCase()}</a>
+      </div>
+    </section>
+
+    <section class="service-section related">
+      <h2>Otros servicios relacionados</h2>
+      <div class="grid">
+        {relacionados.map(otro => (
+          <article>
+            <img src={`/assets/images/${otro.detalle.imagen}.webp`} alt="" loading="lazy" />
+            <div class="label">{otro.detalle.categoria}</div>
+            <h3>{otro.nombre}</h3>
+            <div class="price"><strong>{otro.precio}</strong></div>
+            <p>{otro.detalle.resumen}</p>
+            <a href={`/servicios/${otro.id}`}>Ver descripción <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Pie />
+  <VistaPrevia mostrarWhatsApp={mostrarWhatsApp} whatsapp={whatsapp} mensaje={mensajeWhatsApp} />
+</Base>
