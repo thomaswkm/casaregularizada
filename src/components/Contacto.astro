@@ -1,6 +1,7 @@
 ---
 import { servicios } from '../data/servicios';
 import { env } from 'cloudflare:workers';
+import VistaPrevia from './VistaPrevia.astro';
 const sitekey = env.CONSULTAS_HOST ? env.TURNSTILE_SITE_KEY : undefined;
 const produccion = env.ADMIN_HOST === 'casaregularizada.cl';
 const whatsapp = env.WHATSAPP_NUMBER ?? '';
@@ -39,14 +40,4 @@ const mostrarWhatsApp = !produccion || /^[1-9]\d{7,14}$/.test(whatsapp);
     </form>
   </div>
 </section>
-{mostrarWhatsApp && <button type="button" class="wa-float" aria-label="Escribir por WhatsApp" title="Escribir por WhatsApp"><svg><use href="#whatsapp"/></svg></button>}
-<dialog id="preview" aria-labelledby="preview-title">
-  <button type="button" class="close" aria-label="Cerrar">×</button>
-  <div class="label"></div>
-  <h2 id="preview-title">Tu mensaje</h2>
-  <textarea rows="7" aria-label="Mensaje"></textarea>
-  <p role="status">Vista previa. No se enviará ningún mensaje.</p>
-  <div class="actions">
-    <button type="button" class="button" id="copy">Copiar mensaje</button>
-  </div>
-</dialog>
+<VistaPrevia mostrarWhatsApp={mostrarWhatsApp} whatsapp={whatsapp} />

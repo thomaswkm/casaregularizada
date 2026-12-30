@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { servicios } from '../src/data/servicios.ts';
 
 test('portada prerenderizada y respuesta dinámica', async ({ request }) => {
   const html = await readFile('dist/client/index.html', 'utf8');
@@ -7,6 +8,21 @@ test('portada prerenderizada y respuesta dinámica', async ({ request }) => {
   expect(html.match(/<summary>/g)).toHaveLength(10);
   expect(html.match(/<option /g)).toHaveLength(13);
   expect(html).toContain('Plan premium');
+  for (const item of servicios) {
+    const detalleHtml = await readFile(`dist/client/servicios/${item.id}/index.html`, 'utf8');
+    const respuesta = await request.get(`/servicios/${item.id}`);
+    expect(respuesta.status()).toBe(200);
+    expect(await respuesta.text()).toBe(detalleHtml);
+    expect(detalleHtml).toContain(item.nombre);
+    expect(detalleHtml).toContain(item.precio);
+    expect(detalleHtml).toContain('Qué incluye');
+    if (item.detalle.etapas) {
+      expect(detalleHtml).toContain('Etapas y forma de pago');
+      for (const etapa of item.detalle.etapas) {
+        expect(detalleHtml).toContain(etapa.precio);
+      }
+    }
+  }
   const estado = await request.get('/api/estado');
   expect(estado.headers()['cache-control']).toContain('no-store');
   const primera = await estado.json();
@@ -47,18 +63,30 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
-test('catálogo, descarga y WhatsApp', async ({ page }) => {
+test('catálogo, páginas de detalle, descarga y WhatsApp', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#proyectos h3')).toHaveText(['Plan express', 'Plan integral', 'Plan premium']);
-  const links = page.locator('[data-servicio]');
-  await expect(links).toHaveCount(12);
-  for (const link of await links.all()) {
-    const id = await link.getAttribute('data-servicio');
-    await link.click();
-    await expect(page.locator('select')).toHaveValue(id!);
-    const precio = await page.locator('option:checked').getAttribute('data-price');
-    await expect(page.locator('output')).toHaveText(`Valor referencial: ${precio}`);
+  const enlacesDetalle = page.locator('a[href^="/servicios/"]');
+  await expect(enlacesDetalle).toHaveCount(servicios.length);
+  const hrefs = await enlacesDetalle.evaluateAll(links => links.map(link => link.getAttribute('href')));
+  for (const item of servicios) {
+    expect(hrefs).toContain(`/servicios/${item.id}`);
   }
+  await page.click('a[href="/servicios/ley-mono-120"]');
+  await expect(page).toHaveURL(/\/servicios\/ley-mono-120\/?$/);
+  await expect(page.locator('h1')).toHaveText('Ley del Mono · Hasta 120 m²');
+  await expect(page.locator('.stages li')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.click('.wa-contact');
+  await expect(page.locator('dialog .label')).toHaveText('WhatsApp');
+  await expect(page.locator('dialog textarea')).toHaveValue(/Ley del Mono · Hasta 120 m²/);
+  await page.click('dialog .close');
+  await page.click('a[href="/?servicio=ley-mono-120#contacto"]');
+  await expect(page.locator('select')).toHaveValue('ley-mono-120');
+  await expect(page.locator('output')).toHaveText('Valor referencial: $1.050.000');
+  await page.click('[data-servicio="visita-terreno"]');
+  await expect(page.locator('select')).toHaveValue('visita-terreno');
+  await expect(page.locator('output')).toHaveText('Valor referencial: $95.000');
   await page.selectOption('select', 'plan-integral');
   await page.fill('form textarea', 'Casa en Temuco');
   const descarga = page.waitForEvent('download');

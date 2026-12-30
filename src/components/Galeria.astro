@@ -7,7 +7,7 @@ import { asesoria } from '../data/servicios';
     <div class="label"><svg><use href="#pin"/></svg>Temuco, La Araucanía</div>
     <h1>¿Ampliaste tu casa?<br><em>Déjala en regla.</em></h1>
     <p>Te guiamos paso a paso, desde los planos de tu casa hasta la recepción municipal.</p>
-    <a class="button" href="#contacto" data-servicio={asesoria.id}>
+    <a class="button" href={`/servicios/${asesoria.id}`}>
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
       {asesoria.nombre} · {asesoria.precio} <svg><use href="#arrow"/></svg>
     </a>

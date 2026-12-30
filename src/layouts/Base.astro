@@ -1,14 +1,28 @@
+---
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  ogTitulo?: string;
+  ogDescripcion?: string;
+}
+const {
+  titulo = 'Casa Regularizada | Regularización de viviendas en Temuco',
+  descripcion = 'Asesoría para regularizar tu casa en Temuco, La Araucanía. Revisamos ampliaciones, permisos de obra menor, planos y anteproyectos de arquitectura.',
+  ogTitulo = 'Casa Regularizada · La Araucanía',
+  ogDescripcion = 'Arquitectura, planos y regularización de viviendas en Temuco.',
+} = Astro.props;
+---
 <!doctype html>
 <html lang="es-CL">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Casa Regularizada | Regularización de viviendas en Temuco</title>
-  <meta name="description" content="Asesoría para regularizar tu casa en Temuco, La Araucanía. Revisamos ampliaciones, permisos de obra menor, planos y anteproyectos de arquitectura.">
+  <title>{titulo}</title>
+  <meta name="description" content={descripcion}>
   <meta property="og:locale" content="es_CL">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Casa Regularizada · La Araucanía">
-  <meta property="og:description" content="Arquitectura, planos y regularización de viviendas en Temuco.">
+  <meta property="og:title" content={ogTitulo}>
+  <meta property="og:description" content={ogDescripcion}>
   <link rel="icon" href="/assets/images/marca.webp">
   <link rel="stylesheet" href="/assets/css/styles.css">
   <script is:inline src="/assets/js/site.js" defer></script>

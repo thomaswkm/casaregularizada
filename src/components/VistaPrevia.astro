@@ -1,0 +1,30 @@
+---
+interface Props {
+  mostrarWhatsApp: boolean;
+  whatsapp: string;
+  mensaje?: string;
+}
+const { mostrarWhatsApp, whatsapp, mensaje } = Astro.props;
+---
+{mostrarWhatsApp && (
+  <button
+    type="button"
+    class="wa-float"
+    aria-label="Escribir por WhatsApp"
+    title="Escribir por WhatsApp"
+    data-number={whatsapp}
+    data-message={mensaje}
+  >
+    <svg><use href="#whatsapp"/></svg>
+  </button>
+)}
+<dialog id="preview" aria-labelledby="preview-title">
+  <button type="button" class="close" aria-label="Cerrar">×</button>
+  <div class="label"></div>
+  <h2 id="preview-title">Tu mensaje</h2>
+  <textarea rows="7" aria-label="Mensaje"></textarea>
+  <p role="status">Vista previa. No se enviará ningún mensaje.</p>
+  <div class="actions">
+    <button type="button" class="button" id="copy">Copiar mensaje</button>
+  </div>
+</dialog>
